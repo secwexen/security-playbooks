@@ -26,18 +26,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Simulated attack chains
 - Walkthroughs for hands‑on learning
 
-## What's Changed
-
-* Potential fix for code scanning alert no. 1: Workflow does not contain permissions by @secwexen in https://github.com/secwexen/security-playbooks/pull/1
-* Bump the pip group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/secwexen/security-playbooks/pull/10
-
-## New Contributors
-
-* @secwexen made their first contribution in https://github.com/secwexen/security-playbooks/pull/1
-* @dependabot[bot] made their first contribution in https://github.com/secwexen/security-playbooks/pull/10
-
-**Full Changelog**: https://github.com/secwexen/security-playbooks/commits/v0.1.0
-
 # [v0.2.1] – 2026-07-08
 
 ## Added
