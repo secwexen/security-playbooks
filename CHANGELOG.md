@@ -72,7 +72,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Validation reports
 - Scenario-based testing resources
 
-### Repository Improvements
+## Improved
 
 - Detection rule metadata support
 - Detection examples
