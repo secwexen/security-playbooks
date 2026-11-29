@@ -98,8 +98,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 # [v0.3.0] – 2026-11-28
 
-Improved Sigma, YARA, and Suricata rule quality, expanded automated detection validation, and strengthened MITRE ATT&CK coverage tracking. Added enhanced coverage reporting, historical mapping tracking, and documented detection gaps for better visibility and traceability.
-
 ## Added
 
 - Added MITRE ATT&CK coverage tracking for detection rules.
