@@ -1,4 +1,4 @@
-# Security Playbooks Documentation README
+# Security Playbooks Documentation
 
 Complete guide to Security Playbooks documentation, resources, and learning materials.
 
