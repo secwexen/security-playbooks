@@ -1,6 +1,6 @@
 # What is Security Playbooks?
 
-**Security Playbooks** is a defensive security and blue team repository designed for cybersecurity professionals, SOC analysts, threat hunters, detection engineers, incident responders, and security operations teams.
+**Security Playbooks** is an open-source defensive security and blue team repository designed for cybersecurity professionals, SOC analysts, threat hunters, detection engineers, incident responders, and security operations teams.
 
 The project brings together practical security playbooks, detection rules, threat hunting methodologies, incident response procedures, threat intelligence resources, security automation, and hands-on laboratory scenarios in a structured repository.
 
