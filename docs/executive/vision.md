@@ -6,7 +6,7 @@ Security Playbooks aims to turn defensive security knowledge into repeatable, te
 
 ## Our Vision
 
-**Security Playbooks aims to become a practical, open, and continuously validated knowledge base for modern defensive cybersecurity operations.**
+**Security Playbooks aims to become a practical, open-source, and continuously validated knowledge base for modern defensive cybersecurity operations.**
 
 The project is built around a simple principle:
 
