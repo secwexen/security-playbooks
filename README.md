@@ -10,7 +10,7 @@
 
 ## About
 
-Security Playbooks is a defensive security repository designed for cybersecurity professionals, detection engineers, and SOC analysts.
+Security Playbooks is an open-source defensive security repository designed for cybersecurity professionals, detection engineers, and SOC analysts.
 
 It brings together blue-team resources such as MITRE ATT&CK mappings, detection rules, incident-response and threat-hunting playbooks, validation tests, coverage reports, and lab materials. The repository also includes selected threat-intelligence, IOC-enrichment, automation, and integration resources; their scope and functionality vary by component.
 
