@@ -1,6 +1,6 @@
 # Security Playbooks Architecture
 
-The Security Playbooks is structured to provide a clear, modular, and professional layout for cybersecurity research, lab simulations.
+This document describes the architecture of Security Playbooks, outlining a clear, modular, and professional structure for cybersecurity research and lab simulations.
 
 ## Project Structure
 
