@@ -1,1 +1,181 @@
+/*
+============================================================
+Suspicious Process Hunting
+Query ID: TH-SPL-003
+Platform: Splunk
 
+MITRE ATT&CK Context:
+T1059 - Command and Scripting Interpreter
+T1059.001 - PowerShell
+T1218 - System Binary Proxy Execution
+T1105 - Ingress Tool Transfer
+
+Severity: High
+
+Note:
+Technique mappings represent investigation context.
+Process execution alone does not establish malicious activity.
+============================================================
+*/
+
+
+// ============================================================
+// Query 1: Suspicious Script Interpreter Execution
+// MITRE ATT&CK Context: T1059
+//
+// Establishes an investigation baseline for script
+// interpreter and command shell execution.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, CreatorProcessName, parent_process_name))
+| where
+    like(Process, "%\\powershell.exe")
+    OR like(Process, "%\\pwsh.exe")
+    OR like(Process, "%\\wscript.exe")
+    OR like(Process, "%\\cscript.exe")
+    OR like(Process, "%\\mshta.exe")
+    OR like(Process, "%\\cmd.exe")
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 2: Suspicious PowerShell Command-Line Arguments
+// MITRE ATT&CK: T1059.001
+//
+// Identifies PowerShell arguments frequently investigated
+// during script execution and obfuscation investigations.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, CreatorProcessName, parent_process_name))
+| where
+    (
+        like(Process, "%\\powershell.exe")
+        OR like(Process, "%\\pwsh.exe")
+    )
+    AND (
+        match(CommandLine, "(^|\\s)-enc(odedcommand)?(\\s|$)")
+        OR like(CommandLine, "%downloadstring%")
+        OR like(CommandLine, "%invoke-expression%")
+        OR like(CommandLine, "%frombase64string%")
+        OR like(CommandLine, "%-windowstyle hidden%")
+        OR match(CommandLine, "(^|\\s)-nop(\\s|$)")
+    )
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 3: Living-off-the-Land Binary Execution
+// Investigation context for MITRE ATT&CK T1218
+//
+// Identifies execution of commonly investigated
+// Windows utilities and proxy execution binaries.
+// Not every listed utility maps directly to T1218.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, CreatorProcessName, parent_process_name))
+| where
+    like(Process, "%\\rundll32.exe")
+    OR like(Process, "%\\regsvr32.exe")
+    OR like(Process, "%\\mshta.exe")
+    OR like(Process, "%\\certutil.exe")
+    OR like(Process, "%\\bitsadmin.exe")
+    OR like(Process, "%\\installutil.exe")
+    OR like(Process, "%\\msbuild.exe")
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 4: Suspicious Parent-Child Process Relationships
+// Investigation context for MITRE ATT&CK T1059 and T1218
+//
+// Identifies Office applications spawning script
+// interpreters or command shells.
+// This behavior requires contextual investigation.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Parent=lower(coalesce(ParentImage, CreatorProcessName, ParentProcessName, parent_process_name))
+| eval Child=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| where
+    (
+        like(Parent, "%\\winword.exe")
+        OR like(Parent, "%\\excel.exe")
+        OR like(Parent, "%\\outlook.exe")
+        OR like(Parent, "%\\powerpnt.exe")
+    )
+    AND (
+        like(Child, "%\\powershell.exe")
+        OR like(Child, "%\\pwsh.exe")
+        OR like(Child, "%\\cmd.exe")
+        OR like(Child, "%\\wscript.exe")
+        OR like(Child, "%\\cscript.exe")
+        OR like(Child, "%\\mshta.exe")
+    )
+| table _time host user Parent Child CommandLine EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 5: Suspicious Download Utility Usage
+// Investigation context for MITRE ATT&CK T1105
+//
+// Identifies command-line indicators associated with
+// download and transfer utilities.
+// Execution does not confirm successful file transfer.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, CreatorProcessName, parent_process_name))
+| where
+    (
+        like(Process, "%\\certutil.exe")
+        AND (
+            like(CommandLine, "%-urlcache%")
+            OR like(CommandLine, "%-decode%")
+            OR like(CommandLine, "%-encode%")
+        )
+    )
+    OR (
+        like(Process, "%\\bitsadmin.exe")
+        AND (
+            like(CommandLine, "%/transfer%")
+            OR like(CommandLine, "%/download%")
+        )
+    )
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
