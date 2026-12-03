@@ -1,1 +1,178 @@
+/*
+============================================================
+Ransomware Behavior Hunting
+Query ID: TH-SPL-002
+Platform: Splunk
 
+MITRE ATT&CK:
+T1486 - Data Encrypted for Impact
+T1490 - Inhibit System Recovery
+T1489 - Service Stop
+
+Severity: Critical
+============================================================
+*/
+
+
+// ============================================================
+// Query 1: Shadow Copy Deletion and Recovery Inhibition
+// MITRE ATT&CK: T1490
+//
+// Identifies commands associated with recovery inhibition.
+// Command execution alone does not confirm successful
+// deletion or modification of recovery mechanisms.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, parent_process_name))
+| where
+    (
+        like(Process, "%\\vssadmin.exe")
+        AND like(CommandLine, "%delete%")
+        AND like(CommandLine, "%shadows%")
+    )
+    OR (
+        like(Process, "%\\wmic.exe")
+        AND like(CommandLine, "%shadowcopy%")
+        AND like(CommandLine, "%delete%")
+    )
+    OR (
+        like(Process, "%\\wbadmin.exe")
+        AND like(CommandLine, "%delete%")
+        AND (
+            like(CommandLine, "%catalog%")
+            OR like(CommandLine, "%backup%")
+            OR like(CommandLine, "%systemstatebackup%")
+        )
+    )
+    OR (
+        like(Process, "%\\bcdedit.exe")
+        AND (
+            like(CommandLine, "%recoveryenabled%")
+            OR like(CommandLine, "%bootstatuspolicy%")
+        )
+    )
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 2: Security and Backup Service Disruption
+// MITRE ATT&CK: T1489
+//
+// Identifies service stop or configuration commands
+// targeting security and backup-related services.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, parent_process_name))
+| where
+    (
+        like(Process, "%\\sc.exe")
+        OR like(Process, "%\\net.exe")
+        OR like(Process, "%\\net1.exe")
+    )
+    AND (
+        match(CommandLine, "(^|\\s)stop(\\s|$)")
+        OR (
+            match(CommandLine, "(^|\\s)config(\\s|$)")
+            AND like(CommandLine, "%disabled%")
+        )
+    )
+    AND (
+        like(CommandLine, "%vss%")
+        OR like(CommandLine, "%sql%")
+        OR like(CommandLine, "%backup%")
+        OR like(CommandLine, "%veeam%")
+        OR like(CommandLine, "%windefend%")
+        OR like(CommandLine, "%sense%")
+    )
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 3: High-Volume File Creation Activity
+// Investigation lead for MITRE ATT&CK T1486
+//
+// Sysmon Event ID 11.
+// High-volume file creation is not independently
+// sufficient to establish ransomware activity.
+// ============================================================
+
+index=* earliest=-24h latest=now EventCode=11
+| eval FilePath=coalesce(TargetFilename, file_path, file_name)
+| eval Process=coalesce(Image, process_name, ProcessName)
+| eval Account=coalesce(User, user, SubjectUserName)
+| stats
+    count AS FileCreationCount
+    dc(FilePath) AS UniqueFiles
+    values(FilePath) AS SampleFiles
+    min(_time) AS FirstSeen
+    max(_time) AS LastSeen
+    by host Process Account
+| where UniqueFiles >= 100
+| convert ctime(FirstSeen) ctime(LastSeen)
+| sort - UniqueFiles
+
+
+// ============================================================
+// Query 4: Ransomware-Associated File Creation
+// Investigation lead for MITRE ATT&CK T1486
+//
+// Sysmon Event ID 11.
+// File extensions are investigation indicators,
+// not proof of encryption.
+// ============================================================
+
+index=* earliest=-7d latest=now EventCode=11
+| eval FilePath=lower(coalesce(TargetFilename, file_path, file_name))
+| eval Process=coalesce(Image, process_name, ProcessName)
+| where match(
+    FilePath,
+    "\\.(locked|encrypted|crypt|crypto|enc|ryk|lockbit)$"
+)
+| table _time host user Process FilePath EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 5: Ransomware-Associated Process Execution
+// Investigation context for MITRE ATT&CK T1486 and T1490
+//
+// Execution of these utilities does not independently
+// establish ransomware behavior.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, parent_process_name))
+| where
+    like(Process, "%\\vssadmin.exe")
+    OR like(Process, "%\\wbadmin.exe")
+    OR like(Process, "%\\bcdedit.exe")
+    OR like(Process, "%\\cipher.exe")
+    OR like(Process, "%\\wevtutil.exe")
+    OR (
+        like(Process, "%\\diskshadow.exe")
+        AND like(CommandLine, "%delete%")
+    )
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
