@@ -1,1 +1,289 @@
+// ============================================================
+// Ransomware Hunting
+// Query ID: TH-KQL-005
+// Platform: Microsoft Defender XDR Advanced Hunting
+//
+// MITRE ATT&CK:
+// T1486 - Data Encrypted for Impact
+// T1490 - Inhibit System Recovery
+// T1489 - Service Stop
+// T1070.001 - Clear Windows Event Logs
+//
+// Severity: Critical
+// Execute each query block separately.
+// ============================================================
 
+
+// ============================================================
+// Query 1: High-Volume File Modification
+// MITRE ATT&CK: T1486
+//
+// Identifies unusually high file activity within 15-minute
+// windows. Threshold requires environment-specific tuning.
+//
+// dcount() provides an approximate distinct count.
+// ============================================================
+
+let Lookback = 24h;
+let FileModificationThreshold = 100;
+DeviceFileEvents
+| where Timestamp >= ago(Lookback)
+| where ActionType in (
+    "FileModified",
+    "FileRenamed",
+    "FileDeleted"
+)
+| summarize
+    ModifiedFileCount = dcount(
+        strcat(FolderPath, "\\", FileName)
+    ),
+    AffectedFiles = make_set(FileName, 20),
+    AffectedPaths = make_set(FolderPath, 20),
+    ObservedActions = make_set(ActionType, 10),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by
+        TimeWindow = bin(Timestamp, 15m),
+        DeviceId,
+        DeviceName,
+        InitiatingProcessSHA1,
+        InitiatingProcessFileName,
+        InitiatingProcessCommandLine,
+        InitiatingProcessAccountName
+| where ModifiedFileCount >= FileModificationThreshold
+| project
+    TimeWindow,
+    FirstSeen,
+    LastSeen,
+    DeviceName,
+    DeviceId,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessSHA1,
+    InitiatingProcessCommandLine,
+    ModifiedFileCount,
+    ObservedActions,
+    AffectedFiles,
+    AffectedPaths
+| order by ModifiedFileCount desc
+
+
+// ============================================================
+// Query 2: Suspicious File Extension Changes
+// MITRE ATT&CK: T1486
+//
+// Investigates suspicious current and previous filenames.
+// Extension changes alone do not prove encryption.
+// ============================================================
+
+let ExtensionLookback = 7d;
+let SuspiciousExtensions = dynamic([
+    ".locked",
+    ".encrypted",
+    ".crypt",
+    ".crypto",
+    ".enc",
+    ".ryk",
+    ".lockbit"
+]);
+DeviceFileEvents
+| where Timestamp >= ago(ExtensionLookback)
+| where ActionType in (
+    "FileCreated",
+    "FileRenamed"
+)
+| extend CurrentExtension =
+    tolower(extract(@"\.[^.]+$", 0, FileName))
+| extend PreviousExtension =
+    tolower(extract(@"\.[^.]+$", 0, PreviousFileName))
+| where
+    CurrentExtension in (SuspiciousExtensions)
+    or PreviousExtension in (SuspiciousExtensions)
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    ActionType,
+    PreviousFileName,
+    PreviousFolderPath,
+    FileName,
+    FolderPath,
+    SHA1,
+    SHA256,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 3: Shadow Copy Deletion and Recovery Inhibition
+// MITRE ATT&CK: T1490
+//
+// Investigates commands that may inhibit system recovery.
+// ============================================================
+
+let RecoveryLookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(RecoveryLookback)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    (
+        FileName =~ "vssadmin.exe"
+        and CommandLineLower contains "delete"
+        and CommandLineLower contains "shadows"
+    )
+    or (
+        FileName =~ "wmic.exe"
+        and CommandLineLower contains "shadowcopy"
+        and CommandLineLower contains "delete"
+    )
+    or (
+        FileName =~ "wbadmin.exe"
+        and CommandLineLower contains "delete"
+        and (
+            CommandLineLower contains "catalog"
+            or CommandLineLower contains "backup"
+        )
+    )
+    or (
+        FileName =~ "bcdedit.exe"
+        and (
+            (
+                CommandLineLower contains "recoveryenabled"
+                and CommandLineLower contains "no"
+            )
+            or (
+                CommandLineLower contains "bootstatuspolicy"
+                and CommandLineLower contains "ignoreallfailures"
+            )
+        )
+    )
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 4: Security and Backup Service Disruption
+// MITRE ATT&CK: T1489
+//
+// Investigates service stop and disable commands.
+// Service names and command-line indicators require
+// environment-specific validation.
+// ============================================================
+
+let ServiceLookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(ServiceLookback)
+| where FileName in~ (
+    "sc.exe",
+    "net.exe",
+    "net1.exe"
+)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    (
+        CommandLineLower matches regex @"(?:^|\s)stop(?:\s|$)"
+        or (
+            CommandLineLower contains "config"
+            and CommandLineLower contains "disabled"
+        )
+    )
+    and (
+        CommandLineLower contains "vss"
+        or CommandLineLower contains "sql"
+        or CommandLineLower contains "backup"
+        or CommandLineLower contains "veeam"
+        or CommandLineLower contains "defender"
+        or CommandLineLower contains "windefend"
+        or CommandLineLower contains "sense"
+    )
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 5: Ransomware-Related System Utility Execution
+//
+// MITRE ATT&CK Context:
+// T1490 - Inhibit System Recovery
+// T1070.001 - Clear Windows Event Logs
+//
+// Utility execution alone does not establish ransomware.
+// Cipher free-space wiping is an investigation indicator.
+// ============================================================
+
+let ProcessLookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(ProcessLookback)
+| extend ProcessName = tolower(FileName)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    (
+        ProcessName == "vssadmin.exe"
+        and (
+            CommandLineLower contains "delete"
+            or CommandLineLower contains "resize"
+        )
+    )
+    or (
+        ProcessName == "wbadmin.exe"
+        and CommandLineLower contains "delete"
+    )
+    or (
+        ProcessName == "bcdedit.exe"
+        and (
+            CommandLineLower contains "recoveryenabled"
+            or CommandLineLower contains "bootstatuspolicy"
+        )
+    )
+    or (
+        ProcessName == "cipher.exe"
+        and CommandLineLower contains "/w"
+    )
+    or (
+        ProcessName == "wevtutil.exe"
+        and (
+            CommandLineLower matches regex @"(?:^|\s)cl(?:\s|$)"
+            or CommandLineLower contains "clear-log"
+        )
+    )
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    FolderPath,
+    SHA1,
+    SHA256,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    ReportId
+| order by Timestamp desc
