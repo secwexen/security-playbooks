@@ -1,1 +1,107 @@
+/*
+============================================================
+Privilege Escalation Hunting
+Query ID: TH-SPL-001
+Platform: Splunk
 
+MITRE ATT&CK Context:
+T1098 - Account Manipulation
+T1548.002 - Bypass User Account Control
+
+Severity: High
+
+Note:
+T1068, T1078, and T1134 are not directly detected
+by the queries in this file.
+============================================================
+*/
+
+
+// ============================================================
+// Query 1: Windows Privileged Group Membership Changes
+// MITRE ATT&CK Context: T1098
+//
+// Identifies changes to security-enabled group membership.
+// Event IDs:
+// 4728 - Member added to global security group
+// 4732 - Member added to local security group
+// 4756 - Member added to universal security group
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4728 OR
+    EventCode=4732 OR
+    EventCode=4756
+)
+| eval TargetUser=coalesce(MemberName, user)
+| eval GroupName=coalesce(Group_Name, GroupName)
+| eval Actor=coalesce(SubjectUserName, user)
+| table _time host Actor TargetUser GroupName EventCode SubjectDomainName
+| sort - _time
+
+
+// ============================================================
+// Query 2: Special Privilege Assignment
+// Investigation context only
+//
+// Event ID 4672 indicates special privileges assigned
+// to a new logon session. It does not independently
+// establish malicious privilege escalation.
+// ============================================================
+
+index=* earliest=-7d latest=now EventCode=4672
+| eval Account=coalesce(SubjectUserName, user)
+| eval Privileges=coalesce(PrivilegeList, privilege_list)
+| table _time host Account SubjectDomainName LogonId Privileges
+| sort - _time
+
+
+// ============================================================
+// Query 3: UAC Bypass and Elevated Process Indicators
+// MITRE ATT&CK Context: T1548.002
+//
+// Identifies execution of commonly investigated
+// UAC-related Windows binaries.
+// Process execution alone does not confirm UAC bypass.
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4688 OR
+    EventCode=1
+)
+| eval Process=lower(coalesce(NewProcessName, Image, process_name))
+| eval CommandLine=lower(coalesce(CommandLine, Process_Command_Line, process))
+| eval ParentProcess=lower(coalesce(ParentProcessName, ParentImage, parent_process_name))
+| where
+    like(Process, "%\\fodhelper.exe")
+    OR like(Process, "%\\eventvwr.exe")
+    OR like(Process, "%\\computerdefaults.exe")
+    OR like(Process, "%\\sdclt.exe")
+| table _time host user Process CommandLine ParentProcess EventCode
+| sort - _time
+
+
+// ============================================================
+// Query 4: Sensitive Privilege Use
+// Investigation context only
+//
+// Event IDs:
+// 4673 - A privileged service was called
+// 4674 - An operation was attempted on a privileged object
+//
+// These events do not independently establish
+// Access Token Manipulation (T1134).
+// ============================================================
+
+index=* earliest=-7d latest=now
+(
+    EventCode=4673 OR
+    EventCode=4674
+)
+| eval Account=coalesce(SubjectUserName, user)
+| eval Process=coalesce(ProcessName, process_name)
+| eval Privileges=coalesce(PrivilegeList, privilege_list)
+| table _time host Account Process ObjectName Privileges EventCode LogonId
+| sort - _time
