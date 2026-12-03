@@ -1,1 +1,177 @@
+// ============================================================
+// Persistence Hunting
+// Query ID: TH-KQL-004
+// Platform: Microsoft Defender XDR Advanced Hunting
+//
+// MITRE ATT&CK:
+// T1053.005 - Scheduled Task
+// T1547.001 - Registry Run Keys / Startup Folder
+// T1543.003 - Windows Service
+// T1546.003 - WMI Event Subscription
+//
+// Severity: High
+// Execute each query block separately.
+// ============================================================
 
+
+// ============================================================
+// Query 1: Scheduled Task Creation and Modification
+// MITRE ATT&CK: T1053.005
+//
+// ActionType values must be verified against actual
+// Defender XDR telemetry.
+// ============================================================
+
+let Lookback = 7d;
+DeviceEvents
+| where Timestamp >= ago(Lookback)
+| where ActionType in (
+    "ScheduledTaskCreated",
+    "ScheduledTaskUpdated"
+)
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    ActionType,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    AdditionalFields,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 2: Registry Run Key Persistence
+// MITRE ATT&CK: T1547.001
+// ============================================================
+
+let RegistryLookback = 7d;
+DeviceRegistryEvents
+| where Timestamp >= ago(RegistryLookback)
+| where ActionType == "RegistryValueSet"
+| extend RegistryKeyLower = tolower(RegistryKey)
+| where
+    RegistryKeyLower contains
+        @"\software\microsoft\windows\currentversion\run"
+    or RegistryKeyLower contains
+        @"\software\microsoft\windows\currentversion\runonce"
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    ActionType,
+    RegistryKey,
+    RegistryValueName,
+    RegistryValueData,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 3: Windows Service Installation
+// MITRE ATT&CK: T1543.003
+//
+// ActionType values must be verified against actual
+// Defender XDR telemetry.
+// Service installation alone does not establish
+// malicious persistence.
+// ============================================================
+
+let ServiceLookback = 7d;
+DeviceEvents
+| where Timestamp >= ago(ServiceLookback)
+| where ActionType == "ServiceInstalled"
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    ActionType,
+    FileName,
+    FolderPath,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    AdditionalFields,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 4: Startup Folder File Creation
+// MITRE ATT&CK: T1547.001
+//
+// File creation in Startup folders is an investigation
+// indicator, not proof of successful persistence.
+// ============================================================
+
+let StartupLookback = 7d;
+DeviceFileEvents
+| where Timestamp >= ago(StartupLookback)
+| where ActionType == "FileCreated"
+| where
+    FolderPath contains
+        @"\Start Menu\Programs\Startup"
+    or FolderPath contains
+        @"\Startup\"
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    ActionType,
+    FileName,
+    FolderPath,
+    SHA1,
+    SHA256,
+    FileSize,
+    FileOriginUrl,
+    FileOriginIP,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 5: WMI Event Subscription Indicators
+// MITRE ATT&CK: T1546.003
+//
+// Process command-line indicators only.
+// These events do not prove successful WMI subscription
+// creation or persistence.
+// ============================================================
+
+let WMILookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(WMILookback)
+| where FileName in~ (
+    "wmic.exe",
+    "powershell.exe",
+    "pwsh.exe"
+)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    CommandLineLower contains "__eventfilter"
+    or CommandLineLower contains "commandlineeventconsumer"
+    or CommandLineLower contains "activescripteventconsumer"
+    or CommandLineLower contains "__filtertoconsumerbinding"
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    SHA1,
+    SHA256,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    ReportId
+| order by Timestamp desc
