@@ -1,1 +1,84 @@
-
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-7d",
+              "lte": "now"
+            }
+          }
+        },
+        {
+          "term": {
+            "event.category": "authentication"
+          }
+        },
+        {
+          "exists": {
+            "field": "source.ip"
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "source_ips": {
+      "terms": {
+        "field": "source.ip",
+        "size": 100,
+        "order": {
+          "_count": "desc"
+        }
+      },
+      "aggs": {
+        "authentication_outcomes": {
+          "filters": {
+            "filters": {
+              "failed": {
+                "term": {
+                  "event.outcome": "failure"
+                }
+              },
+              "successful": {
+                "term": {
+                  "event.outcome": "success"
+                }
+              },
+              "unclassified": {
+                "bool": {
+                  "must_not": [
+                    {
+                      "terms": {
+                        "event.outcome": [
+                          "failure",
+                          "success"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "aggs": {
+            "target_users": {
+              "terms": {
+                "field": "user.name",
+                "size": 50
+              }
+            },
+            "target_hosts": {
+              "terms": {
+                "field": "host.name",
+                "size": 50
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
