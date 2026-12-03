@@ -1,1 +1,210 @@
+// ============================================================
+// Lateral Movement Hunting
+// Query ID: TH-KQL-002
+// Platform: Microsoft Defender XDR Advanced Hunting
+//
+// MITRE ATT&CK Context:
+// T1021.001 - Remote Desktop Protocol
+// T1021.002 - SMB/Windows Admin Shares
+// T1021.003 - Distributed Component Object Model
+// T1021.004 - SSH
+// T1021.006 - Windows Remote Management
+// T1569.002 - Service Execution
+//
+// Severity: High
+// Execute each query block separately.
+// ============================================================
 
+
+// ============================================================
+// Query 1: Remote Execution and Remote Service Indicators
+//
+// MITRE ATT&CK:
+// T1021.002 - SMB/Windows Admin Shares
+// T1021.006 - Windows Remote Management
+// T1569.002 - Service Execution
+//
+// These process indicators do not independently confirm
+// successful remote execution.
+// ============================================================
+
+let Lookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(Lookback)
+| extend ProcessName = tolower(FileName)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    ProcessName in ("psexec.exe", "paexec.exe", "winrs.exe")
+    or (
+        ProcessName == "sc.exe"
+        and (
+            CommandLineLower contains " create "
+            or CommandLineLower contains " start "
+        )
+    )
+    or (
+        ProcessName in ("powershell.exe", "pwsh.exe")
+        and (
+            CommandLineLower contains "invoke-command"
+            or CommandLineLower contains "new-pssession"
+            or CommandLineLower contains "enter-pssession"
+        )
+    )
+    or (
+        ProcessName == "cmd.exe"
+        and CommandLineLower contains "admin$"
+    )
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    FolderPath,
+    SHA1,
+    SHA256,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 2: Remote Logon Investigation
+//
+// MITRE ATT&CK:
+// T1021.001 - Remote Desktop Protocol
+//
+// Network logons are investigative context.
+// They do not independently establish SMB lateral movement.
+// ============================================================
+
+let LogonLookback = 7d;
+DeviceLogonEvents
+| where Timestamp >= ago(LogonLookback)
+| where ActionType == "LogonSuccess"
+| where LogonType in ("RemoteInteractive", "Network")
+| extend LogonCategory = case(
+    LogonType == "RemoteInteractive", "Remote Desktop",
+    LogonType == "Network", "Network Logon",
+    "Other"
+)
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    LogonType,
+    LogonCategory,
+    Protocol,
+    RemoteIP,
+    RemoteIPType,
+    RemoteDeviceName,
+    IsLocalAdmin,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 3: Suspicious Service Creation and Execution
+//
+// MITRE ATT&CK Context:
+// T1569.002 - Service Execution
+//
+// Service-related commands are investigation indicators.
+// They do not independently prove remote service execution.
+// ============================================================
+
+let ServiceLookback = 7d;
+DeviceProcessEvents
+| where Timestamp >= ago(ServiceLookback)
+| extend ProcessName = tolower(FileName)
+| extend CommandLineLower = tolower(ProcessCommandLine)
+| where
+    (
+        ProcessName == "sc.exe"
+        and (
+            CommandLineLower contains " create "
+            or CommandLineLower contains " start "
+        )
+    )
+    or (
+        ProcessName in ("powershell.exe", "pwsh.exe")
+        and (
+            CommandLineLower contains "new-service"
+            or CommandLineLower contains "start-service"
+        )
+    )
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    FileName,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessAccountName,
+    SHA1,
+    SHA256,
+    ReportId
+| order by Timestamp desc
+
+
+// ============================================================
+// Query 4: Remote Administration Network Connections
+//
+// MITRE ATT&CK Context:
+// T1021.001 - RDP
+// T1021.002 - SMB
+// T1021.003 - DCOM (candidate indicator)
+// T1021.004 - SSH
+// T1021.006 - WinRM
+//
+// Network ports are investigative indicators,
+// not proof of lateral movement or protocol usage.
+// ============================================================
+
+let NetworkLookback = 7d;
+let RemoteAdministrationPorts = dynamic([
+    22,
+    135,
+    139,
+    445,
+    3389,
+    5985,
+    5986
+]);
+DeviceNetworkEvents
+| where Timestamp >= ago(NetworkLookback)
+| where ActionType == "ConnectionSuccess"
+| where RemotePort in (RemoteAdministrationPorts)
+| extend RemoteService = case(
+    RemotePort == 22, "SSH candidate",
+    RemotePort == 135, "RPC/DCOM candidate",
+    RemotePort in (139, 445), "SMB candidate",
+    RemotePort == 3389, "RDP candidate",
+    RemotePort in (5985, 5986), "WinRM candidate",
+    "Other"
+)
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    InitiatingProcessAccountName,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    LocalIP,
+    LocalPort,
+    RemoteIP,
+    RemotePort,
+    RemoteService,
+    RemoteUrl,
+    Protocol,
+    ReportId
+| order by Timestamp desc
