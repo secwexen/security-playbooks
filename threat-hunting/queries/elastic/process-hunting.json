@@ -1,1 +1,145 @@
-
+{
+  "size": 1000,
+  "track_total_hits": true,
+  "sort": [
+    {
+      "@timestamp": {
+        "order": "desc"
+      }
+    }
+  ],
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-7d",
+              "lte": "now"
+            }
+          }
+        },
+        {
+          "term": {
+            "event.category": "process"
+          }
+        }
+      ],
+      "should": [
+        {
+          "terms": {
+            "process.name": [
+              "powershell.exe",
+              "pwsh.exe",
+              "cmd.exe",
+              "wscript.exe",
+              "cscript.exe",
+              "mshta.exe",
+              "rundll32.exe",
+              "regsvr32.exe",
+              "certutil.exe",
+              "bitsadmin.exe"
+            ]
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*-encodedcommand*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*-enc*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*downloadstring*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*downloadfile*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*frombase64string*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*invoke-expression*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*-windowstyle hidden*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*-executionpolicy bypass*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*certutil*decode*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*bitsadmin*transfer*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*regsvr32*/i:*",
+              "case_insensitive": true
+            }
+          }
+        },
+        {
+          "wildcard": {
+            "process.command_line": {
+              "value": "*rundll32*javascript:*",
+              "case_insensitive": true
+            }
+          }
+        }
+      ],
+      "minimum_should_match": 1
+    }
+  }
+}
