@@ -1,1 +1,119 @@
-
+{
+  "size": 0,
+  "query": {
+    "bool": {
+      "filter": [
+        {
+          "range": {
+            "@timestamp": {
+              "gte": "now-24h",
+              "lte": "now"
+            }
+          }
+        },
+        {
+          "term": {
+            "event.category": "network"
+          }
+        },
+        {
+          "term": {
+            "network.direction": "outbound"
+          }
+        },
+        {
+          "exists": {
+            "field": "host.name"
+          }
+        },
+        {
+          "exists": {
+            "field": "destination.ip"
+          }
+        }
+      ]
+    }
+  },
+  "aggs": {
+    "source_hosts": {
+      "terms": {
+        "field": "host.name",
+        "size": 100,
+        "order": {
+          "_count": "desc"
+        }
+      },
+      "aggs": {
+        "destination_ips": {
+          "terms": {
+            "field": "destination.ip",
+            "size": 100,
+            "order": {
+              "_count": "desc"
+            }
+          },
+          "aggs": {
+            "destination_ports": {
+              "terms": {
+                "field": "destination.port",
+                "size": 50,
+                "order": {
+                  "_count": "desc"
+                }
+              },
+              "aggs": {
+                "total_bytes": {
+                  "sum": {
+                    "field": "network.bytes"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "notable_destination_ports": {
+      "filter": {
+        "terms": {
+          "destination.port": [
+            4444,
+            5555,
+            6667,
+            8081,
+            8443,
+            9001,
+            1337
+          ]
+        }
+      },
+      "aggs": {
+        "destination_ips": {
+          "terms": {
+            "field": "destination.ip",
+            "size": 100
+          },
+          "aggs": {
+            "source_hosts": {
+              "terms": {
+                "field": "host.name",
+                "size": 100
+              }
+            },
+            "total_bytes": {
+              "sum": {
+                "field": "network.bytes"
+              }
+            }
+          }
+        },
+        "destination_ports": {
+          "terms": {
+            "field": "destination.port",
+            "size": 20
+          }
+        }
+      }
+    }
+  }
+}
