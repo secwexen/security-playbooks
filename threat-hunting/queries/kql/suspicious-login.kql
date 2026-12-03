@@ -1,1 +1,239 @@
+// ============================================================
+// Suspicious Login Hunting
+// Query ID: TH-KQL-006
+// Platform: Microsoft Defender XDR Advanced Hunting
+//
+// MITRE ATT&CK:
+// T1078 - Valid Accounts
+// T1110 - Brute Force
+// T1110.003 - Password Spraying
+// T1021.001 - Remote Desktop Protocol
+//
+// Severity: High
+// ============================================================
 
+
+// ============================================================
+// Query 1: Multiple Failed Logons
+// MITRE ATT&CK: T1110
+//
+// Identifies accounts with repeated failed logon attempts.
+// Results are grouped by account and source IP.
+// ============================================================
+
+let Lookback = 24h;
+let FailureThreshold = 10;
+
+DeviceLogonEvents
+| where Timestamp >= ago(Lookback)
+| where ActionType == "LogonFailed"
+| where isnotempty(AccountName)
+| summarize
+    FailedAttempts = count(),
+    TargetDevices = make_set(DeviceName, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    FailureReasons = make_set(FailureReason, 10)
+    by AccountDomain, AccountName, RemoteIP
+| where FailedAttempts >= FailureThreshold
+| project
+    FirstSeen,
+    LastSeen,
+    AccountDomain,
+    AccountName,
+    RemoteIP,
+    FailedAttempts,
+    TargetDevices,
+    FailureReasons
+| order by FailedAttempts desc
+
+
+// ============================================================
+// Query 2: Successful Logons by Remote IP
+//
+// MITRE ATT&CK Context:
+// T1078 - Valid Accounts (investigation context)
+//
+// Successful logons do not independently establish
+// account compromise or location anomalies.
+// ============================================================
+
+let LoginLookback = 7d;
+
+DeviceLogonEvents
+| where Timestamp >= ago(LoginLookback)
+| where ActionType == "LogonSuccess"
+| where isnotempty(RemoteIP)
+| where isnotempty(AccountName)
+| summarize
+    LoginCount = count(),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    Devices = make_set(DeviceName, 20),
+    LogonTypes = make_set(LogonType, 10),
+    RemoteDeviceNames = make_set(RemoteDeviceName, 20),
+    RemoteIPTypes = make_set(RemoteIPType, 10),
+    Protocols = make_set(Protocol, 10)
+    by AccountDomain, AccountName, RemoteIP
+| project
+    FirstSeen,
+    LastSeen,
+    AccountDomain,
+    AccountName,
+    RemoteIP,
+    LoginCount,
+    Devices,
+    LogonTypes,
+    RemoteDeviceNames,
+    RemoteIPTypes,
+    Protocols
+| order by LastSeen desc
+
+
+// ============================================================
+// Query 3: Multiple Accounts Accessed from the Same Remote IP
+// MITRE ATT&CK: T1110.003
+//
+// Identifies potential password spraying activity.
+// ============================================================
+
+let PasswordSprayLookback = 24h;
+let AccountThreshold = 5;
+
+DeviceLogonEvents
+| where Timestamp >= ago(PasswordSprayLookback)
+| where ActionType == "LogonFailed"
+| where isnotempty(RemoteIP)
+| where isnotempty(AccountName)
+| extend TargetAccount = strcat(AccountDomain, "\\", AccountName)
+| summarize
+    TargetAccountCount = dcount(TargetAccount),
+    TargetAccounts = make_set(TargetAccount, 50),
+    FailedAttempts = count(),
+    TargetDevices = make_set(DeviceName, 20),
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp)
+    by RemoteIP
+| where TargetAccountCount >= AccountThreshold
+| project
+    FirstSeen,
+    LastSeen,
+    RemoteIP,
+    TargetAccountCount,
+    FailedAttempts,
+    TargetAccounts,
+    TargetDevices
+| order by TargetAccountCount desc
+
+
+// ============================================================
+// Query 4: Successful Logon After Multiple Failed Attempts
+//
+// MITRE ATT&CK Context:
+// T1110 - Brute Force (investigation context)
+//
+// Correlates individual failed logons with successful
+// logons for the same account and device.
+//
+// Failed attempts must occur within the 30-minute period
+// preceding the successful logon.
+// ============================================================
+
+let CorrelationLookback = 24h;
+let FailureThreshold = 5;
+let CorrelationWindow = 30m;
+
+let FailedLogons =
+    DeviceLogonEvents
+    | where Timestamp >= ago(CorrelationLookback)
+    | where ActionType == "LogonFailed"
+    | where isnotempty(AccountName)
+    | where isnotempty(DeviceId)
+    | project
+        AccountDomain,
+        AccountName,
+        DeviceId,
+        FailureTime = Timestamp,
+        FailureRemoteIP = RemoteIP;
+
+let SuccessfulLogons =
+    DeviceLogonEvents
+    | where Timestamp >= ago(CorrelationLookback)
+    | where ActionType == "LogonSuccess"
+    | where isnotempty(AccountName)
+    | where isnotempty(DeviceId)
+    | project
+        AccountDomain,
+        AccountName,
+        DeviceId,
+        DeviceName,
+        SuccessTime = Timestamp,
+        SuccessRemoteIP = RemoteIP,
+        LogonType,
+        Protocol;
+
+FailedLogons
+| join kind=inner SuccessfulLogons
+    on AccountDomain, AccountName, DeviceId
+| where SuccessTime >= FailureTime
+    and SuccessTime <= FailureTime + CorrelationWindow
+| summarize
+    FailedAttempts = count(),
+    FirstFailure = min(FailureTime),
+    LastFailure = max(FailureTime),
+    FailedSourceIPs = make_set(FailureRemoteIP, 20)
+    by
+        AccountDomain,
+        AccountName,
+        DeviceName,
+        DeviceId,
+        SuccessTime,
+        SuccessRemoteIP,
+        LogonType,
+        Protocol
+| where FailedAttempts >= FailureThreshold
+| project
+    AccountDomain,
+    AccountName,
+    DeviceName,
+    DeviceId,
+    FailedAttempts,
+    FirstFailure,
+    LastFailure,
+    FailedSourceIPs,
+    SuccessTime,
+    SuccessRemoteIP,
+    LogonType,
+    Protocol
+| order by SuccessTime desc
+
+
+// ============================================================
+// Query 5: Remote Interactive Logons
+// MITRE ATT&CK: T1021.001
+//
+// Identifies successful Remote Desktop interactive logons.
+// External exposure or unauthorized access requires
+// additional investigation context.
+// ============================================================
+
+let RemoteLogonLookback = 7d;
+
+DeviceLogonEvents
+| where Timestamp >= ago(RemoteLogonLookback)
+| where ActionType == "LogonSuccess"
+| where LogonType == "RemoteInteractive"
+| project
+    Timestamp,
+    DeviceName,
+    DeviceId,
+    AccountDomain,
+    AccountName,
+    LogonType,
+    Protocol,
+    RemoteIP,
+    RemoteIPType,
+    RemoteDeviceName,
+    IsLocalAdmin,
+    ReportId
+| order by Timestamp desc
