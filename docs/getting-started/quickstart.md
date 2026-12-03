@@ -61,9 +61,9 @@ python -m tools.reports.coverage_report
 
 This command generates:
 
-- `detection-rules/mappings/coverage_report.json`
+- `detection-rules/mappings/coverage-report.json`
 - `detection-rules/mappings/attack-coverage.json`
-- `detection-rules/mappings/rule_coverage_map.json`
+- `detection-rules/mappings/rule-coverage-map.json`
 
 The reports include:
 
