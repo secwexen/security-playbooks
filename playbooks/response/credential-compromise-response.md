@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.2"
 author: "Secwexen"
 created_at: "2026-11-02T12:00:00Z"
-updated_at: "2026-11-24T11:34:00Z"
+updated_at: "2026-12-04T09:10:00Z"
 description: "Respond to suspected or confirmed compromise of user, service, or application credentials, including passwords, MFA, tokens, and service-account secrets."
 objective: "Contain unauthorized access, validate the scope of compromise, invalidate exposed credentials, restore trusted access, and document the effective response and recovery actions."
 severity: "critical"
@@ -162,17 +162,29 @@ Preserve the original alert context before making administrative changes.
 
 ### Step 2 - Review Contain Current Access
 
-Immediately:
+Immediately assess and restrict unauthorized access associated with the compromised identity.
 
-- disable the account or restrict it from signing in;
-- revoke active sessions and invalidate refresh tokens;
-- sign out the user from all active devices and sessions;
-- block access at VPN, identity provider, app gateway, and cloud control layers where applicable;
-- disable the associated service account or reset its credentials if needed;
-- restrict access from unknown or untrusted networks and device types;
-- escalate containment to the responsible administrator if the account is privileged or high-risk.
+Apply appropriate containment actions:
 
-If the user is a privileged account, take additional precautions and escalate to the responsible administrator quickly.
+- Disable or restrict the compromised account where operationally appropriate.
+- Revoke active sessions and invalidate refresh tokens.
+- Terminate active authentication sessions across connected applications and services.
+- Revoke exposed API keys, access tokens, and application credentials where required.
+- Remove unauthorized MFA methods and authentication registrations.
+- Restrict access through VPN, identity providers, application gateways, and cloud services where applicable.
+- Restrict compromised service accounts and dependent access paths.
+- Escalate containment of privileged identities to the responsible administrator.
+
+After containment, verify that:
+
+1. Existing sessions and tokens can no longer be used.
+2. Unauthorized authentication methods and access grants have been removed.
+3. Connected applications and services no longer accept compromised credentials.
+4. No alternative unauthorized access path remains active.
+
+Preserve relevant authentication and audit evidence before performing actions that may affect its availability.
+
+Coordinate containment with identity, application, and service owners to avoid unnecessary operational disruption.
 
 ### Step 3 - Review Reset Credentials
 
