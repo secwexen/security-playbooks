@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.3"
 author: "Secwexen"
 created_at: "2026-09-27T16:40:00Z"
-updated_at: "2026-11-24T11:42:00Z"
+updated_at: "2026-12-04T09:11:00Z"
 description: "Host Isolation Response provides a structured process for identifying affected systems, assessing active threats, applying authorized network isolation, preserving evidence, and validating containment."
 objective: "Identify, contain, and validate isolation of affected hosts while preserving required evidence and minimizing operational impact."
 severity: "high"
@@ -81,7 +81,7 @@ steps:
     name: "Validate Containment"
     action: "analyze"
     description: "Verify that unauthorized network communication has been restricted and confirm that required management, security, and investigative connectivity remains available where applicable."
-    expected_result: "Host isolation is confirmed and containment effectiveness is documented."
+    expected_result: "Host isolation is independently verified through endpoint and available network telemetry, and containment effectiveness and limitations are documented."
   - id: "determine-outcome"
     order: 8
     name: "Determine Response Outcome"
@@ -273,16 +273,21 @@ Record:
 
 Verify:
 
-- the host is reported as isolated;
-- unauthorized network communication is restricted;
-- known suspicious destinations are no longer reachable from the affected host;
-- required security-management connectivity remains available where applicable;
+- the endpoint management platform reports the host as isolated;
+- unauthorized inbound and outbound network communication is restricted;
+- known suspicious destinations are no longer reachable through unauthorized network paths;
+- lateral-movement communication from the affected host is restricted;
+- required security-management and investigative connectivity remains available where applicable;
 - endpoint telemetry continues to be collected;
-- containment actions are reflected in the relevant security systems.
+- network and endpoint monitoring reflect the applied isolation controls.
 
-Correlate host-isolation status with endpoint and network telemetry.
+Correlate the isolation status reported by the endpoint management platform with available network telemetry or independent security monitoring sources.
 
-Document any containment limitations or exceptions.
+Where technically supported, verify that isolation restrictions cannot be bypassed through alternative network interfaces or communication paths.
+
+Document any containment limitations, exceptions, and unsuccessful verification attempts.
+
+Do not consider isolation successful solely because the endpoint management platform reports an isolated status.
 
 ### Step 8 - Determine Response Outcome
 
