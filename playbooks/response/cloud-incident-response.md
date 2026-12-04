@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.2"
 author: "Secwexen"
 created_at: "2026-11-07T11:30:00Z"
-updated_at: "2026-11-24T11:33:00Z"
+updated_at: "2026-12-04T09:10:00Z"
 description: "Cloud security incidents involve unauthorized access, malicious activity, compromised identities, exposed resources, or abuse of cloud infrastructure, services, and configurations."
 objective: "Identify, investigate, contain, and remediate cloud security incidents while determining the scope of affected identities, workloads, resources, applications, and cloud services."
 severity: "high"
@@ -94,7 +94,7 @@ steps:
     name: "Eradicate and Recover"
     action: "respond"
     description: "Remove unauthorized access mechanisms, remediate compromised resources and configurations, restore trusted cloud identities and workloads, and verify security controls."
-    expected_result: "Affected cloud resources and identities are restored to a trusted and secure state."
+    expected_result: "Compromised identities and resources are remediated, affected services are restored from trusted configurations or sources, and recovery validation confirms that required security controls are operational."
   - id: "determine-cloud-outcome"
     order: 8
     name: "Determine Response Outcome"
@@ -348,26 +348,35 @@ Coordinate containment with cloud platform owners, identity-management teams, ap
 
 Determine and address the underlying source of compromise.
 
-Investigate:
+Investigate and remediate:
 
-- exposed cloud credentials;
-- compromised access keys;
-- phishing-related identity compromise;
-- unauthorized service principals;
-- compromised workload identities;
-- excessive IAM permissions;
-- malicious trust relationships;
-- unauthorized authentication methods;
-- compromised CI/CD pipelines;
-- exposed secrets;
-- compromised containers;
-- vulnerable workloads;
-- malicious cloud functions;
-- unauthorized persistence mechanisms;
-- compromised management systems;
-- logging and monitoring tampering.
+- Exposed or compromised cloud credentials and access keys.
+- Unauthorized IAM roles, policies, permissions, and trust relationships.
+- Compromised service principals and workload identities.
+- Unauthorized authentication methods and persistence mechanisms.
+- Compromised CI/CD pipelines and deployment credentials.
+- Exposed secrets and compromised encryption keys.
+- Malicious containers, workloads, and serverless functions.
+- Unauthorized resource and network configuration changes.
+- Logging and monitoring tampering.
+- Identified vulnerabilities that enabled the compromise.
 
-Remove unauthorized access mechanisms and remediate affected configurations.
+Restore affected cloud resources and services using trusted configurations, images, backups, or deployment artifacts.
+
+Before restoring normal operations, verify:
+
+1. Compromised credentials, sessions, and access paths have been addressed.
+2. Unauthorized IAM permissions and trust relationships have been removed.
+3. Affected workloads and resources have been remediated or rebuilt from trusted sources.
+4. Exposed secrets and encryption keys have been rotated where required.
+5. Network and storage configurations meet approved security requirements.
+6. Cloud audit logging, monitoring, and security controls are operational.
+7. Restored resources operate within approved security baselines.
+8. Required access restrictions and recovery approvals are documented.
+
+Monitor restored resources for recurring suspicious API activity, unauthorized access, unexpected configuration changes, and related indicators of compromise.
+
+Do not return affected resources to normal production operations until required security checks and recovery approvals have been completed.
 
 ### Step 8 - Determine Response Outcome
 
