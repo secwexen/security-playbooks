@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.0"
 author: "Secwexen"
 created_at: "2026-11-26T12:06:00Z"
-updated_at: "2026-11-26T12:06:00Z"
+updated_at: "2026-12-04T09:13:00Z"
 description: "Ransomware Response provides a structured process for investigating ransomware incidents, identifying affected systems, containing malicious activity, preventing further encryption and lateral movement, and restoring affected services."
 objective: "Identify, investigate, contain, and remediate ransomware incidents, determine the scope of affected systems and identities, prevent further encryption and unauthorized access, preserve forensic evidence, eradicate malicious activity, and restore affected services safely."
 severity: "critical"
@@ -352,9 +352,20 @@ Prioritize protecting:
 - critical business applications;
 - privileged administrative accounts.
 
+After applying containment controls, verify that:
+
+1. Affected endpoints and servers are isolated or appropriately restricted.
+2. Unauthorized remote access and lateral movement paths are restricted.
+3. Compromised accounts and suspicious sessions are addressed.
+4. Backup repositories and recovery infrastructure are protected from unauthorized access or modification.
+5. Malicious activity and additional encryption are no longer spreading through identified access paths.
+6. Required security monitoring and forensic visibility remain available.
+
 Preserve forensic evidence before making changes where operationally feasible.
 
 If encryption is actively spreading, prioritize immediate isolation to prevent additional impact.
+
+Document containment actions, verification results, exceptions, and unresolved risks.
 
 ### Step 6 - Eradicate Ransomware
 
@@ -398,17 +409,16 @@ If a system's integrity cannot be established, rebuild it using trusted installa
 
 Restore affected systems and business services using verified clean recovery sources.
 
-Review for:
+Before recovery, verify:
 
-- confirm that ransomware activity is contained;
-- verify that malicious persistence has been removed;
-- confirm that compromised credentials have been addressed;
-- validate backup integrity;
-- identify clean backup recovery points;
-- verify that backup repositories have not been compromised;
-- confirm that the initial access path has been remediated.
+1. Ransomware activity is contained and identified unauthorized access paths have been addressed.
+2. Malicious persistence mechanisms and associated components have been removed or eliminated through approved rebuild procedures.
+3. Compromised credentials, sessions, and privileged access paths have been addressed.
+4. Backup repositories and recovery infrastructure are protected.
+5. Selected backup recovery points are assessed for integrity and potential compromise.
+6. The initial access path and identified enabling weaknesses have been remediated.
 
-Recovery and validation:
+Perform recovery using approved procedures:
 
 - Restore affected files, applications, databases, and file shares from verified clean backups.
 - Rebuild compromised endpoints and servers when system integrity cannot be established.
@@ -417,11 +427,11 @@ Recovery and validation:
 - Validate network segmentation, authentication, and backup services.
 - Verify endpoint security status, system integrity, and account permissions.
 - Confirm application availability, network connectivity, and security monitoring coverage.
-- Ensure no suspicious processes or persistence mechanisms remain.
+- Monitor restored systems for suspicious processes, unauthorized access, and recurring encryption activity.
 
 Restore critical business services according to the organization's recovery priorities and business continuity procedures.
 
-Do not reconnect systems to production until required security validation is complete.
+Do not reconnect systems to production until required security validation is complete and authorized personnel have approved recovery.
 
 ### Step 8 - Determine Response Outcome
 
