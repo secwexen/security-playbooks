@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.1"
 author: "Secwexen"
 created_at: "2026-11-16T08:51:00Z"
-updated_at: "2026-11-24T11:45:00Z"
+updated_at: "2026-12-04T09:13:00Z"
 description: "Malicious OAuth App Consent Response provides a structured process for identifying unauthorized OAuth application consent, investigating malicious application permissions and token abuse, determining affected identities and resources, applying authorized containment, and validating remediation effectiveness."
 objective: "Identify, investigate, contain, and remediate malicious OAuth application consent while preserving evidence, preventing unauthorized access to organizational resources, and minimizing operational impact."
 severity: "critical"
@@ -91,7 +91,7 @@ steps:
     name: "Eradicate and Recover"
     action: "contain"
     description: "Remove malicious application configurations and unauthorized permissions, investigate exposed identities and resources, remediate affected accounts, address token compromise, review persistence mechanisms, and restore affected services to a trusted state."
-    expected_result: "Affected applications, identities, and resources are remediated and validated for recovery."
+    expected_result: "Malicious applications and unauthorized permissions are removed, affected identities and resources are secured, token-related access is addressed according to supported revocation capabilities, and recovery is verified."
   - id: "determine-response-outcome"
     order: 8
     name: "Determine Response Outcome"
@@ -397,47 +397,37 @@ Verify the effectiveness of each containment action through available identity-p
 
 ### Step 7 - Eradicate and Recover
 
-Determine and address the likely source of malicious OAuth consent.
+Determine and address the source of malicious OAuth application consent.
 
-Review for:
+Investigate and remediate:
 
-- phishing-based consent manipulation;
-- compromised user accounts;
-- compromised administrator accounts;
-- malicious application registrations;
-- unauthorized service principals;
+- compromised user and administrator accounts;
+- malicious application registrations and service principals;
+- unauthorized delegated and application permission grants;
 - unauthorized redirect URIs;
-- malicious application credentials;
-- compromised refresh tokens;
-- suspicious mailbox rules;
-- unauthorized file access;
-- related identity compromise.
+- malicious application credentials and certificates;
+- compromised access and refresh tokens;
+- unauthorized mailbox rules and forwarding configurations;
+- unauthorized application ownership and persistence mechanisms;
+- affected cloud resources and exposed organizational information.
 
 Perform remediation according to organizational procedures.
 
-Consider:
+Before restoring normal operations, verify:
 
-- permanently removing malicious application registrations where appropriate;
-- deleting unauthorized service principals;
-- removing unauthorized permission grants;
-- revoking affected sessions and tokens;
-- resetting compromised credentials;
-- securing affected administrator accounts;
-- removing unauthorized mailbox rules;
-- investigating potentially exposed organizational data;
-- restricting unnecessary user-consent capabilities;
-- enforcing administrator approval for high-risk application permissions.
+1. Malicious applications and unauthorized service principals have been removed or appropriately disabled.
+2. Unauthorized delegated and application permission grants have been revoked.
+3. Affected identities and administrator accounts have been secured.
+4. Active sessions, refresh tokens, and previously issued access tokens have been addressed according to identity-provider and resource-service revocation capabilities.
+5. Unauthorized application credentials, certificates, and redirect configurations have been removed.
+6. Potentially exposed organizational information has been assessed and relevant data-protection procedures initiated.
+7. Identity-provider and cloud audit logging remain operational.
+8. Legitimate application integrations have been reviewed before being restored.
+9. Recovery actions and required approvals have been documented.
 
-Restore affected identities and cloud resources to a trusted state and verify:
+Monitor affected identities, applications, and cloud resources for recurring unauthorized authentication, application access, permission changes, and suspicious API activity.
 
-- malicious applications were removed or appropriately disabled;
-- unauthorized permission grants were revoked;
-- affected identities were secured;
-- suspicious sessions and refresh tokens were addressed;
-- unauthorized access paths were removed;
-- sensitive resources were reviewed for unauthorized access;
-- identity-provider and cloud audit telemetry are available;
-- application consent policies remain appropriate.
+Do not restore application access until authorized personnel confirm that recovery requirements have been satisfied.
 
 ### Step 8 - Determine Response Outcome
 
