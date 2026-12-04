@@ -3,10 +3,10 @@ id: "account-compromise-response"
 name: "Account Compromise Response"
 category: "response"
 status: "active"
-version: "1.0.3"
+version: "1.1.0"
 author: "Secwexen"
 created_at: "2026-09-25T18:50:00Z"
-updated_at: "2026-11-24T11:29:00Z"
+updated_at: "2026-12-04T09:10:00Z"
 description: "Account compromise occurs when an unauthorized party gains access to a legitimate user account or abuses compromised credentials to access organizational resources."
 objective: "Identify, investigate, contain, and remediate confirmed or suspected account compromise and determine whether compromised credentials were used to access additional systems or services."
 severity: "high"
@@ -225,68 +225,77 @@ Determine what actions were performed using the affected identity after authenti
 
 ### Step 5 - Determine Compromise Scope
 
-Search the environment for:
+Search identity, endpoint, network, and application telemetry to determine the extent of unauthorized account access.
 
-- the affected account;
-- associated source IP addresses;
-- associated devices;
-- successful and failed authentications;
-- remote sessions;
-- administrative actions;
-- related accounts;
-- related hosts;
-- repeated credential failures;
-- unusual application access.
+Investigate:
+
+- Active and historical sessions associated with the affected account.
+- Access tokens and authentication methods potentially exposed or abused.
+- Other accounts accessed from the same source devices or IP addresses.
+- Privileged actions and permission changes.
+- Remote access to additional hosts and services.
+- Suspicious application access and data access.
+- Evidence of lateral movement or persistence.
 
 Determine:
 
-- number of affected hosts;
-- number of affected services;
-- number of affected applications;
-- number of affected accounts;
-- earliest suspicious activity;
-- latest suspicious activity;
-- whether unauthorized access is ongoing.
+- All affected accounts, hosts, applications, and services.
+- The earliest and latest confirmed suspicious activity.
+- Whether unauthorized access is ongoing.
+- Whether additional credentials or identities may be compromised.
+
+Document investigation limitations and systems that could not be examined.
+
+**Expected outcome:** The scope of unauthorized access, affected identities, sessions, and potentially compromised resources is documented.
 
 ### Step 6 - Contain Account Access
 
-Based on incident severity and organizational procedures, consider:
+Apply approved containment measures to prevent further unauthorized access.
 
-- resetting the affected credentials;
-- revoking active sessions;
-- invalidating authentication tokens where supported;
-- temporarily restricting or suspending the account;
-- removing unauthorized authentication methods;
-- reviewing and re-establishing MFA;
-- restricting suspicious source access;
-- protecting dependent privileged credentials.
+Depending on the incident scope, consider:
 
-Containment actions should be coordinated with identity-management and incident-response procedures to avoid unnecessary operational impact.
+- Resetting compromised credentials.
+- Revoking active sessions and refresh tokens where supported.
+- Invalidating exposed authentication tokens.
+- Temporarily restricting or suspending compromised accounts.
+- Removing unauthorized authentication methods.
+- Reviewing and securing MFA configuration.
+- Restricting suspicious source access.
+- Disabling unauthorized application access or consent grants.
+- Reviewing dependent privileged credentials and access permissions.
+
+For privileged or service accounts, coordinate containment with responsible system owners to prevent unintended operational disruption.
+
+Verify that containment actions have taken effect across relevant identity providers, applications, and connected services.
+
+**Expected outcome:** Unauthorized account access and identified authentication paths are contained, with relevant sessions and credentials secured.
 
 ### Step 7 - Eradicate and Recover
 
-Determine and address the likely source of compromise.
+Determine and address the source of account compromise.
 
-Review for:
+Investigate and remediate:
 
-- exposed credentials;
-- phishing-related credential theft;
-- credential dumping;
-- password spraying;
-- brute-force activity;
-- malware-associated credential theft;
-- unauthorized authentication factors;
-- persistence mechanisms;
-- compromised endpoints.
+- Exposed or stolen credentials.
+- Unauthorized authentication methods.
+- Malicious application permissions or consent grants.
+- Unauthorized account and privilege changes.
+- Compromised endpoints used to access the account.
+- Identified persistence and unauthorized access mechanisms.
 
 Restore the affected account to a trusted state and verify:
 
-- credentials were successfully reset;
-- active sessions were addressed;
-- MFA configuration is trusted;
-- unauthorized account changes were removed;
-- access permissions remain appropriate;
-- dependent systems accept the restored authentication state.
+- Credentials have been reset or rotated.
+- Active sessions and exposed tokens have been addressed.
+- MFA configuration is trusted.
+- Unauthorized authentication methods and permissions have been removed.
+- Account privileges are appropriate.
+- Connected applications and services no longer permit unauthorized access.
+- Authentication and security monitoring are operational.
+
+Do not restore normal account access until identified compromise mechanisms have been addressed.
+
+**Expected outcome:** The affected account is restored to an authorized state, and identified unauthorized access mechanisms are eliminated.
 
 ### Step 8 - Determine Response Outcome
 
@@ -317,7 +326,7 @@ Document the evidence supporting the classification and record all containment, 
 | Administrative Activity | Configuration, privilege, or account changes     |
 | Timeline                | Authentication and post-authentication activity  |
 | Scope                   | Other affected hosts, accounts, and services     |
-| Detections              | Related SIEM, EDR, identity, and security alerts |
+| Detections              | `DET-SIGMA-SUSPICIOUS-LOGIN` - [Suspicious Login Activity](../../detection-rules/sigma/suspicious-login.yml) |
 
 ## Decision Criteria
 
