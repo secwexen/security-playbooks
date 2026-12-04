@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.2"
 author: "Secwexen"
 created_at: "2026-11-03T16:50:00Z"
-updated_at: "2026-11-24T11:36:00Z"
+updated_at: "2026-12-04T09:11:00Z"
 description: "Data exfiltration occurs when sensitive, confidential, or organizational data is transferred, copied, or removed from an authorized environment to an unauthorized destination or recipient."
 objective: "Identify, investigate, contain, and remediate confirmed or suspected data exfiltration and determine the scope, sensitivity, destination, and potential impact of unauthorized data transfers."
 severity: "critical"
@@ -80,7 +80,7 @@ steps:
     name: "Contain Data Exfiltration"
     action: "contain"
     description: "Apply approved containment controls such as network restrictions, endpoint isolation, account suspension, session revocation, access restriction, or blocking unauthorized transfer destinations."
-    expected_result: "Unauthorized data transfers are stopped or restricted and active exfiltration paths are addressed."
+    expected_result: "Unauthorized data transfers are stopped or restricted, associated exfiltration paths are addressed, and containment effectiveness is verified while required evidence and monitoring capabilities are preserved."
   - id: "eradicate-and-recover"
     order: 7
     name: "Eradicate and Recover"
@@ -314,22 +314,29 @@ Distinguish between data that was accessed, staged, transmitted, and confirmed a
 
 ### Step 6 - Contain Data Exfiltration
 
-Based on incident severity and organizational procedures, consider:
+Based on incident severity and organizational procedures, apply appropriate containment controls:
 
-- isolating affected endpoints;
-- restricting suspicious outbound network connections;
-- blocking unauthorized destination domains;
-- blocking malicious destination IP addresses;
-- disabling unauthorized file-sharing sessions;
-- restricting cloud storage access;
-- revoking active application sessions;
-- suspending compromised accounts;
-- restricting access to affected data repositories;
-- disabling unauthorized synchronization mechanisms;
-- preserving relevant network and endpoint evidence;
-- restricting removable media access where applicable.
+- Isolate affected endpoints where necessary.
+- Restrict suspicious outbound network connections.
+- Block unauthorized destination domains and malicious IP addresses.
+- Disable unauthorized file-sharing sessions.
+- Restrict cloud storage access and external sharing.
+- Revoke compromised application sessions and authentication tokens.
+- Suspend compromised accounts where appropriate.
+- Restrict access to affected data repositories.
+- Disable unauthorized synchronization mechanisms.
+- Preserve relevant network, endpoint, and application evidence.
+- Restrict removable media access where applicable.
 
-Containment actions should be coordinated with network, identity, cloud, and incident-response teams to avoid unnecessary operational impact.
+After applying containment controls, verify that:
+
+1. The identified unauthorized data transfer has stopped or is effectively restricted.
+2. Active sessions and unauthorized transfer mechanisms have been addressed.
+3. No alternative transfer channels associated with the incident remain active.
+4. Network, endpoint, and application monitoring remain operational.
+5. Required evidence has been preserved.
+
+Coordinate containment actions with network, identity, cloud, and incident-response teams to avoid unnecessary operational impact.
 
 Avoid indiscriminate network blocking that could disrupt critical business operations or destroy visibility into ongoing malicious activity.
 
