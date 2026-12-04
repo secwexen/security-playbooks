@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.2"
 author: "Secwexen"
 created_at: "2026-11-11T12:17:00Z"
-updated_at: "2026-11-24T11:44:00Z"
+updated_at: "2026-12-04T09:11:00Z"
 description: "Lateral Movement Response provides a structured process for identifying unauthorized movement between systems, investigating compromised accounts and remote access activity, determining the affected environment scope, applying authorized containment, and validating response effectiveness."
 objective: "Identify, investigate, contain, and validate suspected or confirmed lateral movement while preserving evidence, limiting further compromise, and minimizing operational impact."
 severity: "critical"
@@ -93,7 +93,7 @@ steps:
     name: "Eradicate and Recover"
     action: "contain"
     description: "Address the identified source of lateral movement, remediate affected systems, remove unauthorized access and persistence mechanisms, restore affected identities and systems to a trusted state, and verify security controls before authorized recovery."
-    expected_result: "Affected systems and identities are remediated, restored to a trusted state, and validated for recovery."
+    expected_result: "Affected systems and identities are remediated, unauthorized access paths and persistence mechanisms are removed, and recovery is verified against approved security requirements."
   - id: "determine-response-outcome"
     order: 8
     name: "Determine Response Outcome"
@@ -292,32 +292,35 @@ Containment actions should be coordinated with endpoint, network, and identity-m
 
 ### Step 7 - Eradicate and Recover
 
-Determine and address the likely source of lateral movement.
+Determine and address the source and mechanisms of lateral movement.
 
-Review for:
+Investigate and remediate:
 
-- compromised credentials;
-- unauthorized remote access;
-- exploitation of remote services;
-- malicious process execution;
-- credential dumping;
-- unauthorized administrative tools;
-- malware or suspicious files;
-- unauthorized persistence mechanisms;
-- compromised endpoints;
-- affected privileged accounts;
-- additional compromised systems.
+- compromised user, service, and privileged account credentials;
+- unauthorized remote access and authentication methods;
+- exploitation of vulnerable remote services;
+- malicious processes and unauthorized remote execution;
+- credential theft and exposed authentication material;
+- unauthorized administrative tools and transferred files;
+- malicious persistence mechanisms;
+- unauthorized account, group, and permission changes;
+- compromised endpoints and affected systems;
+- security control tampering.
 
-Restore affected systems and identities to a trusted state and verify:
+Before restoring normal operations, verify:
 
-- unauthorized access paths were removed;
-- affected systems were appropriately remediated;
-- compromised credentials were addressed;
-- unauthorized accounts or authentication methods were removed;
-- remote access permissions remain appropriate;
-- security controls are operational;
-- endpoint and network telemetry are available;
-- containment can be safely removed through authorized procedures.
+1. Identified unauthorized access paths and persistence mechanisms have been removed.
+2. Compromised credentials, sessions, and authentication material have been addressed.
+3. Unauthorized accounts, privileges, and remote access permissions have been removed.
+4. Affected systems have been remediated or rebuilt from trusted sources where required.
+5. Endpoint protection, logging, and network monitoring are operational.
+6. Remote service configurations and access permissions meet approved security requirements.
+7. No related suspicious authentication, process execution, or network activity remains.
+8. Recovery actions and required approvals are documented.
+
+Monitor affected systems for recurring authentication anomalies, unauthorized remote access, suspicious process execution, and renewed lateral movement activity.
+
+Remove containment restrictions only after authorized personnel confirm that recovery requirements have been satisfied.
 
 ### Step 8 - Determine Response Outcome
 
