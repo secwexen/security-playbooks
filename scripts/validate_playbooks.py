@@ -18,7 +18,6 @@ REQUIRED_FIELDS = {
     "id",
     "description",
     "severity",
-    "tactic",
 }
 
 VALID_SEVERITIES = {
