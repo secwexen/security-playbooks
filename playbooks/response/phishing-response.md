@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.1"
 author: "Secwexen"
 created_at: "2026-11-20T09:37:00Z"
-updated_at: "2026-11-24T11:52:00Z"
+updated_at: "2026-12-04T09:13:00Z"
 description: "Phishing Response provides a structured process for investigating phishing campaigns, identifying affected users and systems, containing malicious messages, mitigating compromised accounts, and preventing further unauthorized access."
 objective: "Identify, investigate, contain, and remediate phishing incidents, determine the scope of affected users and resources, mitigate compromised credentials and sessions, remove malicious messages and payloads, and prevent further exploitation."
 severity: "high"
@@ -336,61 +336,79 @@ Document systems and identities that could not be examined.
 
 ### Step 6 - Contain Phishing Threat
 
-Based on incident severity and organizational procedures, consider:
+Based on incident severity and organizational procedures, apply appropriate containment measures:
 
-- preserving original messages and headers;
-- quarantining confirmed malicious messages;
-- removing malicious messages from recipient mailboxes;
-- blocking malicious sender addresses and domains;
-- blocking malicious URLs;
-- restricting malicious attachments;
-- preventing further email delivery;
-- disabling or restricting compromised accounts;
-- revoking active sessions and refresh tokens;
-- blocking unauthorized OAuth applications;
-- restricting suspicious mailbox forwarding;
-- coordinating with affected users and administrators.
+- Preserve original messages, headers, attachments, and relevant security telemetry.
+- Quarantine confirmed malicious messages.
+- Remove malicious messages from affected recipient mailboxes.
+- Block confirmed malicious sender addresses, domains, and URLs.
+- Restrict malicious attachments through approved email security controls.
+- Prevent further delivery of identified campaign messages.
+- Disable or restrict compromised accounts where appropriate.
+- Revoke active sessions and refresh tokens associated with compromised identities.
+- Restrict unauthorized OAuth applications and permissions.
+- Address suspicious mailbox forwarding and inbox rules.
+- Restrict compromised internal accounts from sending additional malicious messages.
 
-If an internal account is compromised, investigate and contain its outbound messaging activity to prevent further phishing distribution.
+After applying containment controls, verify that:
+
+1. Confirmed malicious messages have been quarantined or removed from identified mailboxes.
+2. Identified malicious URLs, domains, and attachments are restricted through applicable security controls.
+3. Compromised sessions and unauthorized access paths have been addressed.
+4. Internal accounts involved in phishing distribution can no longer send unauthorized messages.
+5. No additional campaign messages continue to reach organizational users.
+6. Required email, identity, endpoint, and network monitoring remains operational.
 
 Preserve relevant evidence before deleting messages or modifying account configurations, unless immediate containment is necessary to prevent ongoing material impact.
+
+Document containment actions, verification results, exceptions, and unresolved risks.
 
 ### Step 7 - Remediate and Recover
 
 Address confirmed phishing-related compromise.
 
-Review for:
+Investigate and remediate:
 
 - compromised user credentials;
-- exposed authentication tokens;
-- unauthorized mailbox rules;
-- malicious forwarding configurations;
+- exposed authentication tokens and sessions;
+- unauthorized mailbox rules and forwarding configurations;
 - unauthorized delegated permissions;
-- suspicious OAuth grants;
-- unauthorized MFA changes;
+- malicious OAuth grants and application permissions;
+- unauthorized MFA methods and authentication changes;
 - malicious attachments and downloaded files;
-- executed malware;
+- executed malware and associated persistence mechanisms;
 - unauthorized endpoint modifications;
 - suspicious browser extensions;
 - unauthorized remote-access configurations;
-- secondary phishing activity.
+- secondary phishing activity;
+- the initial compromise path.
 
-Perform the following actions where applicable:
+Perform appropriate remediation actions:
 
-- Reset compromised passwords.
-- Revoke active sessions and exposed refresh tokens.
-- Secure compromised authentication methods.
-- Remove unauthorized mailbox rules and forwarding configurations.
-- Revoke malicious OAuth grants and application permissions.
-- Remove confirmed malicious messages from affected mailboxes.
-- Quarantine or remove malicious attachments.
-- Isolate and remediate infected endpoints.
-- Rebuild affected systems when integrity cannot be established.
-- Remediate the initial compromise path.
+1. Reset compromised credentials through approved procedures.
+2. Revoke active sessions, refresh tokens, and exposed credentials.
+3. Secure compromised authentication methods and MFA registrations.
+4. Remove unauthorized mailbox rules and forwarding configurations.
+5. Revoke malicious OAuth grants and application permissions.
+6. Quarantine or remove confirmed malicious attachments and messages.
+7. Isolate and remediate infected endpoints.
+8. Rebuild affected systems when system integrity cannot be established.
+9. Remediate the initial compromise path and identified security weaknesses.
+10. Coordinate financial fraud or payment-related incidents with finance and relevant response personnel.
 
-If financial information or payment instructions were involved, coordinate with finance and relevant fraud-response personnel.
+Before restoring normal operations, verify:
 
-Restore affected accounts and systems using approved recovery procedures.
+- compromised identities and authentication methods are secured;
+- unauthorized sessions and access grants have been addressed;
+- mailbox configurations and application permissions are reviewed;
+- affected endpoints are free of identified malicious activity;
+- endpoint protection, logging, and monitoring are operational;
+- no related unauthorized access or suspicious activity remains;
+- recovery actions and required approvals are documented.
+
+Monitor affected accounts, endpoints, and applications for recurring suspicious authentication, mailbox modifications, unauthorized application access, and related phishing activity.
+
+Do not restore affected accounts or systems to normal operations until the required security checks and recovery approvals have been completed.
 
 ### Step 8 - Determine Response Outcome
 
