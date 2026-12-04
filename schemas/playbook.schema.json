@@ -29,21 +29,49 @@
     },
     "category": {
       "type": "string",
+      "description": "Operational category of the playbook, independent of MITRE ATT&CK tactics.",
       "enum": [
+        "cloud",
         "collection",
+        "command-and-control",
         "credential-access",
         "defense-evasion",
+        "defense-impairment",
         "discovery",
+        "execution",
         "exfiltration",
         "impact",
         "initial-access",
         "lateral-movement",
         "persistence",
         "privilege-escalation",
+        "reconnaissance",
+        "resource-development",
         "response",
-        "triage",
+        "stealth",
         "threat-hunting",
+        "triage",
         "custom"
+      ]
+    },
+    "tactic": {
+      "type": "string",
+      "description": "Optional MITRE ATT&CK tactic associated with the adversary behavior addressed by the playbook.",
+      "enum": [
+        "reconnaissance",
+        "resource-development",
+        "initial-access",
+        "execution",
+        "persistence",
+        "privilege-escalation",
+        "defense-evasion",
+        "credential-access",
+        "discovery",
+        "lateral-movement",
+        "collection",
+        "command-and-control",
+        "exfiltration",
+        "impact"
       ]
     },
     "status": {
