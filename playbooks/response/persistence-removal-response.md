@@ -6,19 +6,19 @@ status: "active"
 version: "1.0.1"
 author: "Secwexen"
 created_at: "2026-11-18T10:17:00Z"
-updated_at: "2026-11-24T11:50:00Z"
+updated_at: "2026-12-04T09:13:00Z"
 description: "Persistence Removal Response provides a structured process for investigating unauthorized persistence, identifying associated access paths, containing affected assets, removing malicious persistence mechanisms, and validating that unauthorized access cannot continue."
 objective: "Identify, investigate, contain, and remove unauthorized persistence mechanisms, determine the scope of affected systems and identities, remediate the conditions that enabled persistence, and verify that access has not been re-established."
 severity: "high"
 mitre_attack:
-  - "T1547"
+  - "T1037"
   - "T1053"
-  - "T1543"
-  - "T1546"
   - "T1098"
   - "T1136"
+  - "T1543"
+  - "T1546"
+  - "T1547"
   - "T1574"
-  - "T1037"
 triggers:
   - "EDR or SIEM detection of an unauthorized startup entry, scheduled task, service, agent, daemon, or event subscription"
   - "Unexpected creation or modification of an account, group membership, credential, SSH key, token, or remote-access configuration"
@@ -42,12 +42,13 @@ tags:
   - "containment"
   - "recovery"
 references:
-  - "https://attack.mitre.org/techniques/T1547/"
+  - "https://attack.mitre.org/techniques/T1037/"
   - "https://attack.mitre.org/techniques/T1053/"
-  - "https://attack.mitre.org/techniques/T1543/"
-  - "https://attack.mitre.org/techniques/T1546/"
   - "https://attack.mitre.org/techniques/T1098/"
   - "https://attack.mitre.org/techniques/T1136/"
+  - "https://attack.mitre.org/techniques/T1543/"
+  - "https://attack.mitre.org/techniques/T1546/"
+  - "https://attack.mitre.org/techniques/T1547/"
   - "https://attack.mitre.org/techniques/T1574/"
 steps:
   - id: "identify-alert"
@@ -91,7 +92,7 @@ steps:
     name: "Remove Persistence and Recover"
     action: "respond"
     description: "Remove confirmed malicious persistence mechanisms, associated payloads, unauthorized accounts, and secondary access paths. Remediate exploited weaknesses, rotate exposed credentials, and restore affected systems from trusted configurations or sources."
-    expected_result: "Malicious persistence is removed, enabling weaknesses are addressed, and affected systems are restored."
+    expected_result: "Malicious persistence mechanisms and associated access paths are removed, enabling weaknesses are addressed, and recovery validation confirms that persistence has not been re-established."
   - id: "determine-outcome"
     order: 8
     name: "Determine Response Outcome"
@@ -307,7 +308,7 @@ Preserve the persistence configuration and associated evidence before disabling 
 
 Determine and remove confirmed malicious persistence mechanisms.
 
-Review for:
+Review and address:
 
 - unauthorized startup entries;
 - malicious scheduled tasks and timers;
@@ -322,6 +323,21 @@ Review for:
 - exploited vulnerabilities and insecure configurations.
 
 Restore affected systems using approved configurations and trusted sources. Rebuild or reimage systems when integrity cannot be established, particularly when boot, kernel, or firmware-level compromise is suspected.
+
+Before restoring normal operations, verify:
+
+1. Confirmed malicious persistence mechanisms and associated payloads have been removed.
+2. Unauthorized accounts, credentials, keys, tokens, and permissions have been addressed.
+3. The initial access path and identified enabling weaknesses have been remediated.
+4. Affected systems have been restored from trusted configurations or sources where required.
+5. Security controls, endpoint telemetry, and relevant audit logging are operational.
+6. Persistence mechanisms do not reappear after relevant restart, logon, service, task, or event triggers.
+7. No related unauthorized access or suspicious execution activity remains.
+8. Recovery actions, validation results, and required approvals have been documented.
+
+Monitor affected systems and identities for recurring persistence indicators, unauthorized configuration changes, suspicious authentication, and unexpected execution activity.
+
+Do not return affected systems to normal production operations until the required security checks and recovery approvals have been completed.
 
 ### Step 8 - Determine Response Outcome
 
