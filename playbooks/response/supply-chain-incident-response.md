@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.0"
 author: "Secwexen"
 created_at: "2026-11-30T13:47:00Z"
-updated_at: "2026-11-30T13:47:00Z"
+updated_at: "2026-12-04T09:13:00Z"
 description: "Supply Chain Incident Response provides a structured process for investigating software and third-party supply chain compromises, identifying affected assets and dependencies, containing malicious activity, assessing downstream impact, and restoring trusted operations."
 objective: "Identify, investigate, contain, and remediate supply chain security incidents, determine the scope of affected software, dependencies, suppliers, development systems, and organizational assets, prevent further compromise, preserve forensic evidence, establish software integrity, and safely restore trusted operations."
 severity: "critical"
@@ -445,19 +445,14 @@ Coordinate changes to shared dependencies and signing infrastructure to prevent 
 
 Restore affected software and services using verified trusted components and controlled deployment procedures.
 
-Review for:
+Before recovery, verify:
 
-- confirmation that the compromise is contained;
-- verification that malicious components have been removed;
-- confirmation that compromised accounts and credentials have been addressed;
-- validation of source code integrity;
-- verification of dependency versions;
-- validation of package checksums;
-- verification of software signatures;
-- validation of build pipeline configurations;
-- confirmation that build runners are trusted;
-- validation of artifact repository integrity;
-- confirmation that supplier-provided components are trustworthy.
+1. The supply chain compromise is contained.
+2. Malicious components and unauthorized modifications have been removed.
+3. Compromised accounts, credentials, and signing material have been addressed.
+4. Affected software versions and their deployment locations have been identified.
+5. Development, testing, staging, and production environments using affected components have been assessed.
+6. Source code and build environments meet approved integrity requirements.
 
 Recovery and validation:
 
@@ -475,6 +470,8 @@ Recovery and validation:
 - Validate endpoint and application security monitoring.
 - Verify application functionality and service availability.
 - Monitor restored systems for suspicious behavior.
+
+Confirm that affected artifacts have not been reintroduced through cached packages, internal repositories, container registries, or automated deployment pipelines.
 
 Restore production services according to organizational change management, recovery, and business continuity procedures.
 
