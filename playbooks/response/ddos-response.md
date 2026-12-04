@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.3"
 author: "Secwexen"
 created_at: "2026-11-08T11:49:00Z"
-updated_at: "2026-11-24T11:38:00Z"
+updated_at: "2026-12-04T09:11:00Z"
 description: "Distributed Denial of Service (DDoS) attacks occur when multiple systems generate excessive traffic against network infrastructure or application services, causing resource exhaustion, service degradation, or unavailability."
 objective: "Identify, investigate, contain, and mitigate DDoS attacks, determine affected infrastructure and attack vectors, and restore normal service availability."
 severity: "critical"
@@ -75,7 +75,7 @@ steps:
     name: "Mitigate DDoS Attack"
     action: "contain"
     description: "Apply approved traffic filtering, rate limiting, traffic scrubbing, CDN, WAF, and upstream mitigation controls in coordination with relevant providers."
-    expected_result: "Malicious traffic is mitigated and affected services are protected."
+    expected_result: "Malicious traffic is mitigated, affected services are protected, and mitigation effectiveness and legitimate traffic accessibility are verified."
   - id: "restore-services"
     order: 6
     name: "Restore Services"
@@ -254,17 +254,25 @@ Apply appropriate mitigation controls based on the identified attack vector.
 
 Consider:
 
-- activating ISP or upstream DDoS protection;
-- enabling CDN-based traffic protection;
-- applying WAF rules and rate limiting;
-- configuring network traffic filtering;
-- restricting unnecessary exposed ports and protocols;
-- activating traffic scrubbing where available;
-- protecting origin infrastructure;
-- coordinating mitigation with hosting and cloud providers;
-- enabling SYN protection where supported;
-- applying bot-management challenges;
-- optimizing caching for frequently requested content.
+- Activating ISP or upstream DDoS protection.
+- Enabling CDN-based traffic protection.
+- Applying WAF rules and rate limiting.
+- Configuring network traffic filtering.
+- Restricting unnecessary exposed ports and protocols.
+- Activating traffic scrubbing where available.
+- Protecting origin infrastructure.
+- Coordinating mitigation with hosting and cloud providers.
+- Enabling SYN protection where supported.
+- Applying bot-management challenges.
+- Optimizing caching for frequently requested content.
+
+After applying mitigation controls, verify:
+
+1. Malicious traffic volume and connection rates are reduced.
+2. Network and application resources are returning to acceptable operating levels.
+3. Legitimate users can still access affected services.
+4. CDN, WAF, firewall, and upstream mitigation controls are operating as expected.
+5. No secondary attack vector continues to affect service availability.
 
 Ensure mitigation controls do not unnecessarily block legitimate traffic.
 
