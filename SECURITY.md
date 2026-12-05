@@ -1,6 +1,6 @@
 # Security Policy
 
-Security Playbooks values responsible disclosure and safe, ethical security research.
+Security Playbooks values responsible disclosure and safe, ethical security research.    
 This document outlines the security policy for reporting vulnerabilities, response expectations, and support commitments.
 
 ## Reporting Security Issues
