@@ -33,7 +33,6 @@ This document describes the architecture of Security Playbooks, outlining a clea
 ├───.github
 │   │   CODEOWNERS
 │   │   dependabot.yml
-│   │   labeler.yml
 │   │   PULL_REQUEST_TEMPLATE.md
 │   │   
 │   ├───ISSUE_TEMPLATE
@@ -48,7 +47,6 @@ This document describes the architecture of Security Playbooks, outlining a clea
 │           codeql.yml
 │           dependency-review.yml
 │           docker-image.yml
-│           label.yml
 │           pylint.yml
 │           python-package.yml
 │           release.yml
