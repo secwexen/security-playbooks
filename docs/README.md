@@ -34,7 +34,6 @@ Complete guide to Security Playbooks documentation, resources, and learning mate
 ## Legal
 
 - [Ethics](legal/ETHICS.md) - Ethical principles and responsible use
-- [Terms of Service](legal/TERMS-OF-SERVICE.md) - Terms and conditions of use
 
 ## Contributing
 
