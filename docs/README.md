@@ -33,8 +33,8 @@ Complete guide to Security Playbooks documentation, resources, and learning mate
 
 ## Legal
 
-- [Ethics](legal/ethics.md) - Ethical principles and responsible use
-- [Terms of Service](legal/terms-of-service.md) - Terms and conditions of use
+- [Ethics](legal/ETHICS.md) - Ethical principles and responsible use
+- [Terms of Service](legal/TERMS-OF-SERVICE.md) - Terms and conditions of use
 
 ## Contributing
 
