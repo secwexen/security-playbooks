@@ -117,7 +117,7 @@ Classify the investigation as one of the following:
 
 - **Benign:** Activity is consistent with an authorized business process.
 - **Suspicious:** Anomalous collection behavior exists, but malicious intent is not established.
-- **Confirmed malicious:** Evidence supports unauthorized data collection or preparation for exfiltration.
+- **Malicious:** Evidence supports unauthorized data collection or preparation for exfiltration.
 - **Inconclusive:** Available telemetry is insufficient to determine the activity's intent.
 
 Document the evidence supporting the classification.
