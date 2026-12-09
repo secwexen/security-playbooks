@@ -40,6 +40,10 @@ Relevant techniques include:
 | Data from Information Repositories | T1213        | Collecting data from enterprise information repositories. |
 | Data Staged                        | T1074        | Staging collected data before further activity.           |
 | Archive Collected Data             | T1560        | Compressing or archiving collected data.                  |
+| Clipboard Data                     | T1115        | Capturing data from the clipboard.                        |
+| Input Capture                      | T1056        | Capturing user input, potentially including keystrokes.   |
+| Keylogging                         | T1056.001    | Capturing and recording user keystrokes.                  |
+| Screen Capture                     | T1113        | Capturing screenshots or screen content.                  |
 
 Technique applicability must be established from observed behavior. These mappings are hunting references, not confirmation that every technique is present in the environment.
 
