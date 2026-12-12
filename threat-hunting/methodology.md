@@ -311,19 +311,20 @@ Recommended detection improvements should include the observed behavior, require
 
 Each investigation should conclude with a documented outcome.
 
-Recommended classifications:
+Use the following classifications:
 
-| Outcome             | Description                                                   |
-| ------------------- | ------------------------------------------------------------- |
-| Confirmed Malicious | Evidence supports malicious activity.                         |
-| Suspicious          | Activity requires additional investigation.                   |
-| Benign              | Activity is explained by legitimate behavior.                 |
-| Inconclusive        | Available evidence is insufficient.                           |
-| Detection Gap       | The investigation identifies insufficient detection coverage. |
+| Outcome      | Description                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Benign       | Activity is explained by legitimate or authorized behavior.                                    |
+| Suspicious   | Anomalous activity requires additional investigation, but malicious intent is not established. |
+| Malicious    | Available evidence supports malicious or unauthorized activity.                                |
+| Inconclusive | Available evidence is insufficient to determine the activity's intent.                         |
 
-A detection gap may be recorded independently of whether malicious activity was confirmed.
+Detection gaps should be documented separately from investigation outcomes.
 
-Investigation outcomes should be supported by documented evidence and clear reasoning.
+A detection gap may be identified regardless of whether malicious activity is confirmed.
+
+Investigation outcomes and detection gaps should be supported by documented evidence and clear reasoning.
 
 ## 11. Continuous Improvement
 
