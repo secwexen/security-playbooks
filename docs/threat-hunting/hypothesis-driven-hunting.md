@@ -168,7 +168,7 @@ Record:
 - Detection gaps and recommended actions.
 - Investigation limitations and follow-up activities.
 
-Use the standardized structure in [Hunt Report Template](../hunt-reports/hunt-report-template.md).
+Use the standardized structure in [Hunt Report Template](../threat-hunting/hunt-reports/hunt-report-template.md).
 
 ## 11. Continuous Improvement
 
