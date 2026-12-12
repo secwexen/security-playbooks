@@ -186,7 +186,6 @@ This document describes the architecture of Security Playbooks, outlining a clea
 │   └───threat-hunting
 │           hunting-process.md
 │           hypothesis-driven-hunting.md
-│           methodology.md
 │           query-guidelines.md
 │           
 ├───integrations
