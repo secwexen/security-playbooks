@@ -15,6 +15,7 @@ This document describes the architecture of Security Playbooks, outlining a clea
 │   CITATION.cff
 │   CODE_OF_CONDUCT.md
 │   CONTRIBUTING.md
+│   CONTRIBUTORS.md
 │   DISCLAIMER.md
 │   docker-compose.yml
 │   Dockerfile
