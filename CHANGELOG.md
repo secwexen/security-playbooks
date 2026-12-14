@@ -4,33 +4,33 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/).
 
-# [v0.1.0] – 2026-03-21
+## [v0.1.0] – 2026-03-21
 
-## Added
+### Added
 
-### Detection Rules
+#### Detection Rules
 
 - Sigma rules for common attack techniques
 - MITRE ATT&CK-aligned detection logic
 - Example log sources and mappings
 
-### Incident Response Playbooks
+#### Incident Response Playbooks
 
 - Step‑by‑step response procedures
 - Containment, eradication, and recovery guidelines
 - Analyst checklists and decision trees
 
-### Lab Scenarios
+#### Lab Scenarios
 
 - Practical exercises for testing detections
 - Simulated attack chains
 - Walkthroughs for hands‑on learning
 
-# [v0.2.1] – 2026-07-08
+## [v0.2.1] – 2026-07-08
 
-## Added
+### Added
 
-### Detection Engineering
+#### Detection Engineering
 
 - Expanded detection engineering documentation
 - Rule lifecycle documentation
@@ -39,7 +39,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Detection rule examples for Sigma, YARA, and Suricata
 - Detection metadata schema and rule management structure
 
-### Threat Hunting
+#### Threat Hunting
 
 - MITRE ATT&CK–aligned hunting methodology
 - Hypothesis-driven hunting documentation
@@ -49,7 +49,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   - SPL
   - Elastic
 
-### Threat Intelligence
+#### Threat Intelligence
 
 - Threat actor documentation structure
 - Malware intelligence resources
@@ -58,28 +58,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - MITRE actor mapping support
 - TLP classification documentation
 
-### Security Operations
+#### Security Operations
 
 - SOC workflow documentation
 - Alert triage procedures
 - Incident handling guidance
 - Incident response lifecycle documentation
 
-### Validation Framework
+#### Validation Framework
 
 - Expanded validation structure
 - Detection test cases
 - Validation reports
 - Scenario-based testing resources
 
-## Improved
+### Improved
 
 - Detection rule metadata support
 - Detection examples
 - Expanded integrations documentation
 - Improved documentation organization
 
-## What's Changed
+### What's Changed
 
 * Bump orjson from 3.10.7 to 3.11.6 in the pip group across 1 directory by @dependabot[bot] in https://github.com/secwexen/security-playbooks/pull/14
 * Bump black from 24.4.2 to 26.3.1 in the pip group across 1 directory by @dependabot[bot] in https://github.com/secwexen/security-playbooks/pull/15
@@ -90,15 +90,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 * Potential fix for code scanning alert no. 2: Workflow does not contain permissions by @secwexen in https://github.com/secwexen/security-playbooks/pull/21
 * Potential fix for code scanning alert no. 3: Workflow does not contain permissions by @secwexen in https://github.com/secwexen/security-playbooks/pull/22
 
-## New Contributors
+### New Contributors
 
 * @manish01-hash made their first contribution in https://github.com/secwexen/security-playbooks/pull/20
 
 **Full Changelog**: https://github.com/secwexen/security-playbooks/compare/v0.1.0...v0.2.1
 
-# [v0.3.0] – 2026-11-28
+## [v0.3.0] – 2026-11-28
 
-## Added
+### Added
 
 - Added MITRE ATT&CK coverage tracking for detection rules.
 - Added historical ATT&CK mapping change tracking.
@@ -107,14 +107,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Added coverage baseline reporting for all 9 registered detection rules.
 - Added traceability between detection rules and ATT&CK techniques.
 
-## Improved
+### Improved
 
 - Improved Sigma, YARA, and Suricata rule metadata consistency.
 - Improved evidence-based ATT&CK technique mapping.
 - Improved automated detection validation and reporting consistency.
 - Improved coverage reporting accuracy and maintainability.
 
-## What's Changed
+### What's Changed
 
 * Potential fix for code scanning alert no. 4: Workflow does not contain permissions by @secwexen in https://github.com/secwexen/security-playbooks/pull/30
 * Potential fix for code scanning alert no. 5: Workflow does not contain permissions by @secwexen in https://github.com/secwexen/security-playbooks/pull/32
