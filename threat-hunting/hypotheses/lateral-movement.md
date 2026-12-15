@@ -83,22 +83,6 @@ The investigation may use the following telemetry sources:
 - Identity provider authentication logs.
 - Cloud audit logs, where applicable.
 
-Relevant Windows Security Event IDs may include:
-
-| Event ID | Description                                 |
-| -------- | ------------------------------------------- |
-| 4624     | Successful account logon.                   |
-| 4625     | Failed account logon.                       |
-| 4648     | Logon using explicit credentials.           |
-| 4672     | Special privileges assigned to a new logon. |
-| 4697     | Service installation.                       |
-| 4768     | Kerberos authentication ticket requested.   |
-| 4769     | Kerberos service ticket requested.          |
-| 4776     | NTLM credential validation.                 |
-| 5140     | Network share accessed.                     |
-| 5145     | Network share object access checked.        |
-| 7045     | New service installed.                      |
-
 Event availability and interpretation depend on audit policy, operating system configuration, and telemetry collection settings.
 
 ## 6. Investigation Objectives
