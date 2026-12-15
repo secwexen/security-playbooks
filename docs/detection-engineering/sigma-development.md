@@ -28,8 +28,8 @@ Sigma rules in this repository should follow the official Sigma specification.
 
 Official resources:
 
-- https://github.com/SigmaHQ/sigma-specification
-- https://github.com/SigmaHQ/sigma
+- [https://github.com/SigmaHQ/sigma-specification](https://github.com/SigmaHQ/sigma-specification)
+- [https://github.com/SigmaHQ/sigma](https://github.com/SigmaHQ/sigma)
 
 ## 3. Rule Structure
 
