@@ -8,20 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-#### Detection Rules
-
 - Sigma rules for common attack techniques
 - MITRE ATT&CK-aligned detection logic
 - Example log sources and mappings
-
-#### Incident Response Playbooks
-
 - Step‑by‑step response procedures
 - Containment, eradication, and recovery guidelines
 - Analyst checklists and decision trees
-
-#### Lab Scenarios
-
 - Practical exercises for testing detections
 - Simulated attack chains
 - Walkthroughs for hands‑on learning
@@ -30,17 +22,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-#### Detection Engineering
-
 - Expanded detection engineering documentation
 - Rule lifecycle documentation
 - Sigma development guidance
 - Detection validation workflow documentation
 - Detection rule examples for Sigma, YARA, and Suricata
 - Detection metadata schema and rule management structure
-
-#### Threat Hunting
-
 - MITRE ATT&CK–aligned hunting methodology
 - Hypothesis-driven hunting documentation
 - Hunting process documentation
@@ -48,25 +35,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
   - KQL
   - SPL
   - Elastic
-
-#### Threat Intelligence
-
 - Threat actor documentation structure
 - Malware intelligence resources
 - Campaign tracking structure
 - IOC analysis resources
 - MITRE actor mapping support
 - TLP classification documentation
-
-#### Security Operations
-
 - SOC workflow documentation
 - Alert triage procedures
 - Incident handling guidance
 - Incident response lifecycle documentation
-
-#### Validation Framework
-
 - Expanded validation structure
 - Detection test cases
 - Validation reports
