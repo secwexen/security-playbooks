@@ -1,4 +1,4 @@
-# Detection Rules False Positive Reduction
+# Detection Rule False Positive Reduction
 
 ## 1. Purpose
 
