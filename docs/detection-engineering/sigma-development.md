@@ -1,4 +1,4 @@
-# Sigma Rule Development
+# Detection Rule Sigma Development
 
 ## 1. Purpose
 
