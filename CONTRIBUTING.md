@@ -13,7 +13,7 @@ We welcome improvements to:
 
 ## Before You Start
 
-For planned features and project direction, see [ROADMAP.md](ROADMAP.md).
+For planned features and project direction, see [ROADMAP](ROADMAP.md).
 
 Before starting a substantial change, please open an issue describing:
 
