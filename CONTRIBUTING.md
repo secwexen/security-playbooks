@@ -148,7 +148,7 @@ isort --check-only .
 
 ## Code of Conduct
 
-By contributing, you agree to follow the project’s [Code of Conduct](CODE_OF_CONDUCT.md).
+By contributing, you agree to follow the project’s [Code of Conduct](CODE_OF_CONDUCT.md).    
 Respectful and professional communication is expected at all times.
 
 ## License
