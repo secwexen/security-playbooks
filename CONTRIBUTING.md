@@ -85,7 +85,7 @@ pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ```
 
-### 6. Run the Test
+### 5. Run the Test
 
 ```python
 pytest -m pytest -v
