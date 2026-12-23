@@ -40,6 +40,8 @@ tags:
 references:
   - "https://attack.mitre.org/techniques/T1686/"
   - "https://attack.mitre.org/techniques/T1686/003/"
+  - "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/advanced-audit-policy-configuration"
+  - "https://learn.microsoft.com/en-us/windows/win32/fwp/auditing-and-logging"
 steps:
   - id: "identify-firewall-alert"
     order: 1
