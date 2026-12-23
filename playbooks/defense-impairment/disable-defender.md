@@ -37,6 +37,9 @@ tags:
   - "mitre-attack"
 references:
   - "https://attack.mitre.org/techniques/T1562/001/"
+  - "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus"
+  - "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-windows-configure"
+  - "https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-problems-with-tamper-protection"
 steps:
   - id: "identify-alert"
     order: 1
