@@ -106,10 +106,6 @@ See [Integrations](integrations/) for implementation details.
 - Make for repository automation and common development tasks
 - Git for repository management
 - PyYAML for YAML configuration and metadata processing
-- JSON support for schemas, datasets, reports, and machine-readable security data
-- Sigma rule support
-- YARA rule support
-- Suricata rule support
 - Pytest for automated testing and validation
 
 ### Optional Components
