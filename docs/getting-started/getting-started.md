@@ -34,13 +34,13 @@ The project requires Python 3.13 or later.
 
 Check the installed version:
 
-```python
+```bash
 python --version
 ```
 
 or:
 
-```python
+```bash
 python3 --version
 ```
 
@@ -50,7 +50,7 @@ Install Python 3.13+ if the required version is not available.
 
 Create a virtual environment:
 
-```python
+```bash
 python -m venv .venv
 ```
 
@@ -62,19 +62,14 @@ source .venv/bin/activate
 
 Activate it on Windows:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
-Install the project dependencies:
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
-```
-
-Install the project development dependencies:
-
-```bash
 pip install -r requirements-dev.txt
 ```
 
@@ -82,7 +77,7 @@ pip install -r requirements-dev.txt
 
 Run the automated tests before making changes:
 
-```python
+```bash
 pytest -m pytest -v
 ```
 
