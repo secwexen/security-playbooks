@@ -1,8 +1,8 @@
-# Security Playbooks Testing
+# Testing
 
 This guide describes how to run, validate, and maintain the automated tests for the Security Playbooks project.
 
-## Testing Requirements
+## Install dependencies
 
 Before running the test suite, install the project and development
 
@@ -28,10 +28,10 @@ Verify the installation:
 suricata --build-info
 ```
 
-## Running the Test Suite
+## Run Test
 
 Run the complete pytest suite:
 
-```python
+```bash
 python -m pytest -v
 ```
