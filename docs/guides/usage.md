@@ -43,7 +43,7 @@ Use the appropriate rule format for the target detection platform and validate r
 
 Run the project test suite with:
 
-```python
+```bash
 python -m pytest -v
 ```
 
