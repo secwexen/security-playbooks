@@ -27,7 +27,7 @@ pip install -r requirements-dev.txt
 
 The project includes automated tests for Sigma, YARA, and Suricata detection rules.
 
-```python
+```bash
 # Run Sigma detection tests
 python -m scripts.run_sigma_tests
 
@@ -45,7 +45,7 @@ The Suricata fixtures are real PCAP files generated with Scapy. Scapy is include
 
 If the PCAP fixtures need to be regenerated:
 
-```python
+```bash
 python tests/suricata/generate_fixtures.py
 ```
 
@@ -55,7 +55,7 @@ The project provides automated MITRE ATT&CK coverage reporting based on the dete
 
 Generate coverage reports:
 
-```python
+```bash
 python -m tools.reports.coverage_report
 ```
 
@@ -79,7 +79,7 @@ The reports include:
 
 Run the full pytest suite:
 
-```python
+```bash
 python -m pytest -v
 ```
 
