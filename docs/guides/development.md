@@ -8,7 +8,7 @@ Security Playbooks uses Python 3.13 or later.
 
 Create and activate a virtual environment:
 
-```python
+```bash
 python -m venv .venv
 ```
 
@@ -20,7 +20,7 @@ source .venv/bin/activate
 
 Windows PowerShell:
 
-```powershell
+```bash
 .\.venv\Scripts\Activate.ps1
 ```
 
@@ -95,7 +95,7 @@ New or modified rules should include appropriate metadata, valid syntax, and sup
 
 Run the test suite before submitting changes:
 
-```python
+```bash
 python -m pytest -v
 ```
 
