@@ -6,7 +6,7 @@ status: "active"
 version: "1.0.0"
 author: "Secwexen"
 created_at: "2026-12-29T17:03:00Z"
-updated_at: "2026-12-29T17:03:00Z"
+updated_at: "2026-12-29T18:01:00Z"
 description: "Detects and investigates suspected collection or exposure of organizational network information, including domains, DNS records, IP addresses, network topology, trust dependencies, and security appliances."
 objective: "Determine what organizational network information has been collected or exposed, assess its potential use in targeting, identify affected infrastructure and dependencies, and coordinate appropriate protective measures."
 severity: "medium"
@@ -122,6 +122,8 @@ This playbook provides a structured procedure for investigating suspected collec
 Threat actors may collect information about an organization's network infrastructure to understand its external exposure, technical architecture, dependencies, and security controls.
 
 This information may be obtained from public technical databases, organizational websites, DNS records, exposed configuration files, external documentation, active scanning, or unauthorized access to network information.
+
+The collection of publicly available network information is not inherently malicious. Legitimate research, security assessments, service discovery, and internet-wide measurement activities may produce similar observations.
 
 ## MITRE ATT&CK
 
