@@ -155,7 +155,7 @@ Respectful and professional communication is expected at all times.
 
 By submitting a contribution, you agree that your work will be licensed under the project’s license.
 
-Copyright © 2026 secwexen.
+Copyright © 2026-2027 secwexen.
 
 For full license details, see [LICENSE](LICENSE).
 
