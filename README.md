@@ -210,7 +210,7 @@ For the complete list of playbooks, see the [playbook catalog](playbooks/catalog
 
 ## License
 
-Copyright © 2026 secwexen.
+Copyright © 2026-2027 secwexen.
 
 This project is licensed under the **MIT License**.    
 See the [LICENSE](LICENSE) file for full details.
